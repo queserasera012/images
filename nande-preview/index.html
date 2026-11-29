@@ -42,7 +42,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,.world:focus-vis
 .ask{display:flex;gap:8px}
 .ask input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 16px;border:0;border-radius:999px;background:var(--card);color:var(--ink);box-shadow:inset 0 2px 0 rgba(43,47,85,.08),0 0 0 2px var(--line)}
 /* world */
-[hidden]{display:none!important}.world.k{background:#fdeccb}.world{position:relative;aspect-ratio:360/460;overflow:hidden;border-radius:26px;box-shadow:var(--sh);background:#86c6f0;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}@media (prefers-reduced-motion:no-preference){.a-chew{animation:aChew .5s ease-in-out infinite alternate}@keyframes aChew{to{transform:translateY(2px)}}.a-tail{transform-box:fill-box;transform-origin:100% 0;animation:aTail 1.6s ease-in-out infinite alternate}@keyframes aTail{from{transform:rotate(-9deg)}to{transform:rotate(12deg)}}.a-trunk{transform-box:fill-box;transform-origin:20% 0;animation:aTrunk 2.6s ease-in-out infinite alternate}@keyframes aTrunk{from{transform:rotate(-5deg)}to{transform:rotate(8deg)}}.a-ear{transform-box:fill-box;transform-origin:100% 50%;animation:aEar 1.8s ease-in-out infinite alternate}@keyframes aEar{from{transform:scaleX(1)}to{transform:scaleX(.82)}}.a-sway{transform-box:fill-box;transform-origin:50% 100%;animation:aSway 3s ease-in-out infinite alternate}@keyframes aSway{from{transform:rotate(-2deg)}to{transform:rotate(2.5deg)}}.a-wad{transform-box:fill-box;transform-origin:50% 100%;animation:aWad .7s ease-in-out infinite alternate}@keyframes aWad{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}.a-eye{animation:aEye 3.2s steps(1) infinite}@keyframes aEye{0%{transform:translate(0,0)}25%{transform:translate(-3px,-2px)}50%{transform:translate(1px,2px)}75%{transform:translate(-2px,2px)}}.a-drift{animation:aDrift 11s ease-in-out infinite alternate}@keyframes aDrift{to{transform:translateX(18px)}}.a-steam{animation:aSteam 2.4s ease-out infinite}@keyframes aSteam{from{transform:translateY(6px);opacity:.9}to{transform:translateY(-12px);opacity:0}}.a-flame{transform-box:fill-box;transform-origin:50% 100%;animation:aFlame .32s ease-in-out infinite alternate}@keyframes aFlame{from{transform:scaleY(.88)}to{transform:scaleY(1.14)}}.a-bub{animation:aChew .45s ease-in-out infinite alternate-reverse}.a-pop{animation:aPop .5s ease-out infinite alternate}@keyframes aPop{to{transform:translateY(-12px)}}.a-zz{animation:aZz 3s ease-in-out infinite}@keyframes aZz{from{transform:translate(0,4px);opacity:0}40%{opacity:1}to{transform:translate(6px,-10px);opacity:0}}}.world.k{background:#fdeccb}.world{position:relative;aspect-ratio:360/460;overflow:hidden;border-radius:26px;box-shadow:var(--sh);background:#86c6f0;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .world:active{cursor:grabbing}.lys{position:absolute;inset:0}.ly{position:absolute;left:0;top:0;height:100%;display:block;will-change:transform;pointer-events:none}
 .hs{pointer-events:auto;cursor:pointer;outline:none}.hs:focus-visible .mkb circle:first-child{stroke:#2b2f55;stroke-width:3}
 .whint{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);white-space:nowrap;font-family:var(--hand);font-size:12px;background:rgba(255,253,248,.94);color:var(--ink);padding:6px 14px;border-radius:999px;pointer-events:none;box-shadow:var(--sh)}
@@ -208,7 +208,7 @@ home(){const d=dayIdx();const x=Q[d];
   ${scene()}
   <div class="today pop" style="--c:${T[x.t].c}"><div class="lab">きょうの なんで</div><h2>${esc(x.q)}</h2><button class="btn red" onclick="go('q',${d})">こたえを みる</button></div>
 
- <p class="foot">しさく：34もん。こえで よむ ボタンは、ブラウザの こえを つかいます。</p>`},
+ <p class="foot">しさく：42もん。こえで よむ ボタンは、ブラウザの こえを つかいます。</p>`},
 theme(k){const t=T[k];return hdr()+`<button class="back" onclick="go('home')">← もどる</button>
  <div class="qhead" style="--c:${t.c}"><div class="tag">テーマ</div><h2>${t.n}の なんで</h2></div>
  <div class="qs">${Q.map((x,i)=>x.t==k?qItem(i):"").join("")}</div>`},
@@ -317,7 +317,7 @@ ${hs(13,1192,236,-22,-22)}${hs(17,1262,296,22,-14)}${hs(14,1150,406,-30,-26)}${h
 </svg>`;
 return [sky,far,gr]}
 function scene(){const [sky,far,gr]=layers();const WD=WORLDS[CW],found=WD.qs.filter(i=>S.read[i]).length,tot=WD.qs.length;
-return `<div class="cardwrap"><div class="world card${CW=="niwa"?"":" k"}" id="world" tabindex="0" role="button" aria-label="えの なかへ とびこむ"><div class="lys">${sky}${far}${gr}</div><div class="vig"></div><div class="shine"></div>
+return `<div class="cardwrap"><div class="world card${CW=="daidokoro"?" k":""}" id="world" tabindex="0" role="button" aria-label="えの なかへ とびこむ"><div class="lys">${sky}${far}${gr}</div><div class="vig"></div><div class="shine"></div>
 <div class="hud"><button class="wexit" id="wexit" aria-label="えから でる">✕ でる</button><div class="wcount">みつけた なんで <b>${found}</b>/${tot}</div><div class="whint" id="whint"><span>←</span> ゆびで うごかして「？」を さがそう <span>→</span></div><div class="wbar"><i id="wpos"></i></div></div>
 <div class="cardcap"><b>${WD.n}</b><span>みつけた ${found}/${tot}</span></div><div class="flash" id="wflash"></div></div>
 <button class="btn red dive" id="wdive">えの なかへ とびこむ！</button><p class="tilthint">カードを よこに ずらして みてね</p></div>
@@ -503,7 +503,7 @@ function zOf(i){const x=Q[i];if(x.z)return x.z.replace(/Klee One,serif/g,"Kiwi M
 const EYE={0:["s",190,105,260],1:["s",508,232,210],2:["s",205,116,150],3:["s",432,108,150],4:["s",626,84,150],5:["s",345,252,250],27:["f",270,232,300],29:["f",548,124,190],
 24:["g",105,388,150],25:["g",226,262,200],26:["g",272,346,160],28:["g",334,308,200],18:["g",440,370,120],22:["g",502,360,120],20:["g",553,390,130],19:["g",607,354,140],23:["g",648,392,120],21:["g",707,390,130],
 6:["g",800,300,180],9:["g",800,322,175],11:["g",905,298,140],7:["g",905,314,175],8:["g",996,392,180],10:["g",1052,296,180],13:["g",1196,236,140],17:["g",1262,294,120],14:["g",1150,402,180],15:["g",1366,304,160],12:["g",1334,392,160],16:["g",1246,420,150]};
-function eye(q){const ew=eyeWorld(q);if(!ew)return"";const e=(ew=="niwa"?EYE:EYEK)[q];const cw0=CW;CW=ew;HSOFF=1;const ly=layers().map(t=>t.replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,""));HSOFF=0;CW=cw0;
+function eye(q){const ew=eyeWorld(q);if(!ew)return"";const e=EYES()[ew][q];const cw0=CW;CW=ew;HSOFF=1;const ly=layers().map(t=>t.replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,""));HSOFF=0;CW=cw0;
  const W=360,H=170,[k,cx,cy,w]=e;const nest=(inner,cx,cy,w)=>{const h=w*H/W;return `<svg x="0" y="0" width="${W}" height="${H}" viewBox="${cx-w/2} ${cy-h/2} ${w} ${h}" preserveAspectRatio="xMidYMid slice">${inner}</svg>`};
  let body="";
  if(k=="s")body=nest(ly[0],cx,cy,w);
@@ -600,10 +600,11 @@ let CW="niwa";
 const WORLDS={niwa:{n:"おうちの にわ",qs:[...Array(30).keys()]},daidokoro:{n:"だいどころ",qs:[31,30,33,32,7,18,22,23,21,20,10,19]}};
 const EYEK={31:["f",100,186,320],30:["f",276,246,150],33:["f",276,290,110],32:["f",420,270,150],20:["f",782,262,170],19:["f",930,256,150],
 18:["g",452,322,150],22:["g",560,324,120],23:["g",640,328,120],21:["g",730,312,130],7:["g",215,350,220],10:["g",925,330,220]};
-function eyeWorld(q){if(CW!="niwa"&&EYEK[q])return"daidokoro";if(EYE[q])return"niwa";return EYEK[q]?"daidokoro":null}
+const EYES=()=>({niwa:EYE,daidokoro:EYEK,zoo:EYEZ});
+function eyeWorld(q){const E=EYES();if(E[CW][q])return CW;return["niwa","daidokoro","zoo"].find(w=>E[w][q])||null}
 function nextQ(i){const a=WORLDS[IMM||CW!="niwa"?CW:"niwa"].qs;const p=a.indexOf(i);return p<0?(i+1)%Q.length:a[(p+1)%a.length]}
 function openWorld(id){CW=id;PXF=0;IMM=false;go("home")}
-function layers(){return CW=="daidokoro"?layersK():layersNiwa()}
+function layers(){return CW=="daidokoro"?layersK():CW=="zoo"?layersZ():layersNiwa()}
 COVER.niwa=`<rect width="120" height="150" fill="#9fd3f5"/><circle cx="26" cy="26" r="13" fill="#ffe27a"/><path d="M60 20a9 9 0 0 1 9-9 13 13 0 0 1 25 2 8 8 0 0 1 1 16H67a8 8 0 0 1-7-9z" fill="#fff"/><path d="M0 92q30-16 60-6t60-8v72H0z" fill="#8fcf7a"/><path d="M0 120q40-12 120 0v30H0z" fill="#5fb060"/><rect x="24" y="64" width="9" height="40" rx="3" fill="#8a6a4a"/><circle cx="28" cy="54" r="22" fill="#3f9f57"/><circle cx="20" cy="50" r="3" fill="#e8664a"/><circle cx="36" cy="60" r="3" fill="#e8664a"/><rect x="70" y="72" width="38" height="32" fill="#fff3dc"/><path d="M64 74l25-20l25 20z" fill="#d8433a"/><rect x="84" y="84" width="10" height="20" fill="#b9824e"/>`;
 function deck(){const all=WORLDS.niwa.qs.every(i=>S.read[i]);
  const list=(CW=="niwa"?[]:[{id:"niwa",n:"おうちの にわ",c:"#3f9f57",free:1}]).concat(CARDS.filter(c=>c.id!=CW));
@@ -648,7 +649,7 @@ const back=`<svg class="ly" data-f="0.3" viewBox="0 0 700 460" preserveAspectRat
 </svg>`;
 const tile=Array.from({length:22},(_,i)=>`<line x1="${150+i*40}" y1="196" x2="${150+i*40}" y2="300"/>`).join("")+[230,264].map(y=>`<line x1="150" y1="${y}" x2="1008" y2="${y}"/>`).join("");
 const door=(x,w)=>`<rect x="${x}" y="322" width="${w}" height="70" rx="5" fill="#8fc4d6"/><circle cx="${x+w-9}" cy="340" r="3.500" fill="#fffdf8"/>`;
-const flame=(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})"><path d="M-14 0q-3-9 3-13q-1 6 4 6q-2-9 5-15q0 8 6 10q0-5 4-7q5 10-2 19z" fill="#5aa9ee"/><path d="M-6 0q-1-6 4-9q0 4 4 3q3 3-1 6z" fill="#dff1ff"/></g>`;
+const flame=(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})"><g class="a-flame"><path d="M-14 0q-3-9 3-13q-1 6 4 6q-2-9 5-15q0 8 6 10q0-5 4-7q5 10-2 19z" fill="#5aa9ee"/><path d="M-6 0q-1-6 4-9q0 4 4 3q3 3-1 6z" fill="#dff1ff"/></g></g>`;
 const mid=`<svg class="ly" data-f="0.6" viewBox="0 0 1008 460" preserveAspectRatio="none" style="width:${1008/360*100}%">
 <rect x="150" y="196" width="858" height="106" fill="#fff8ea"/><g stroke="#ecdcc0" stroke-width="2">${tile}</g>
 <rect y="400" width="1008" height="60" fill="#d9a56c"/><g stroke="#c48d54" stroke-width="2">${Array.from({length:13},(_,i)=>`<line x1="${i*84}" y1="400" x2="${i*84-30}" y2="460"/>`).join("")}</g>
@@ -666,10 +667,10 @@ const mid=`<svg class="ly" data-f="0.6" viewBox="0 0 1008 460" preserveAspectRat
 <g fill="#3c4258"><circle cx="252" cy="324" r="5"/><circle cx="276" cy="324" r="5"/><circle cx="420" cy="324" r="5"/><circle cx="444" cy="324" r="5"/></g>
 <g fill="#2b2f3f"><rect x="246" y="288" width="60" height="5" rx="2"/><rect x="390" y="288" width="60" height="5" rx="2"/></g>
 ${flame(266,289,.8)}${flame(288,289,.8)}${flame(276,289,1.05)}${flame(412,289,.7)}${flame(430,289,.7)}
-<g fill="none" stroke="#fffdf8" stroke-width="5" stroke-linecap="round" opacity=".85"><path d="M262 216q-9-12 0-24t0-24"/><path d="M280 210q-9-12 0-24t0-26"/><path d="M296 218q-8-10 0-20t0-18"/></g>
+<g class="a-steam" fill="none" stroke="#fffdf8" stroke-width="5" stroke-linecap="round" opacity=".85"><path d="M262 216q-9-12 0-24t0-24"/><path d="M280 210q-9-12 0-24t0-26"/><path d="M296 218q-8-10 0-20t0-18"/></g>
 <g filter="url(#sh)"><rect x="232" y="238" width="16" height="8" rx="4" fill="#a52f28"/><rect x="304" y="238" width="16" height="8" rx="4" fill="#a52f28"/><path d="M244 228h64v44a8 8 0 0 1-8 8h-48a8 8 0 0 1-8-8z" fill="#d8433a"/></g>
 <ellipse cx="276" cy="229" rx="32" ry="7" fill="#a52f28"/><ellipse cx="276" cy="230" rx="28" ry="5" fill="#9fd4f2"/>
-<g fill="#fffdf8" stroke="#6ab3de" stroke-width="1.2"><circle cx="262" cy="229" r="4"/><circle cx="276" cy="226" r="5.500"/><circle cx="290" cy="230" r="3.500"/><circle cx="270" cy="218" r="3"/><circle cx="286" cy="216" r="2.500"/></g>
+<g class="a-bub" fill="#fffdf8" stroke="#6ab3de" stroke-width="1.2"><circle cx="262" cy="229" r="4"/><circle cx="276" cy="226" r="5.500"/><circle cx="290" cy="230" r="3.500"/><circle cx="270" cy="218" r="3"/><circle cx="286" cy="216" r="2.500"/></g>
 <g filter="url(#sh)"><rect x="452" y="266" width="50" height="8" rx="4" fill="#6b5a4a"/><path d="M384 268h74v8a10 10 0 0 1-10 10h-54a10 10 0 0 1-10-10z" fill="#3c4258"/></g>
 <ellipse cx="421" cy="268" rx="37" ry="8" fill="#2b2f3f"/><path d="M396 268q2-8 14-7q6-5 16-2q12-2 18 6q4 8-10 9q-12 3-22 0q-16 0-16-6z" fill="#fffdf8"/><ellipse cx="420" cy="266" rx="9" ry="5" fill="#ffc03a"/><ellipse cx="417" cy="264.500" rx="3" ry="1.500" fill="#ffe9a0"/>
 <g filter="url(#sh)"><rect x="548" y="294" width="134" height="9" rx="4" fill="#cfd6e2"/><path d="M612 294v-40q0-16 16-16h8q10 0 10 10v6" fill="none" stroke="#aab2c2" stroke-width="8" stroke-linecap="round"/><rect x="600" y="282" width="24" height="12" rx="3" fill="#aab2c2"/>
@@ -678,7 +679,7 @@ ${flame(266,289,.8)}${flame(288,289,.8)}${flame(276,289,1.05)}${flame(412,289,.7
 <g filter="url(#sh)"><path d="M740 232h20q8 0 8 8v24h-36v-24q0-8 8-8z" fill="#e2b06a"/><path d="M770 238h20q8 0 8 8v18h-36v-18q0-8 8-8z" fill="#e2b06a"/><rect x="722" y="258" width="88" height="42" rx="10" fill="#f2c14e"/><rect x="810" y="270" width="8" height="14" rx="3" fill="#3c4258"/><rect x="730" y="294" width="14" height="6" rx="2" fill="#3c4258"/><rect x="788" y="294" width="14" height="6" rx="2" fill="#3c4258"/></g>
 <path d="M740 232h20q8 0 8 8v4h-36v-4q0-8 8-8zM770 238h20q8 0 8 8v2h-36v-2q0-8 8-8z" fill="#c98a45"/>
 <g filter="url(#sh)"><path d="M896 272h70l-8 28h-54z" fill="#5b8fd6"/><path d="M901 284h60M904 294h54" stroke="#fffdf8" stroke-width="3"/></g>
-<g filter="url(#sh)" fill="#fff6d8">${[[906,268,9],[922,262,10],[940,264,10],[956,268,8],[914,254,8],[932,250,9],[948,254,8],[930,240,6]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}<circle cx="972" cy="232" r="6"/><circle cx="894" cy="226" r="5"/><circle cx="950" cy="214" r="5"/></g>
+<g filter="url(#sh)" fill="#fff6d8">${[[906,268,9],[922,262,10],[940,264,10],[956,268,8],[914,254,8],[932,250,9],[948,254,8],[930,240,6]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}<g class="a-pop"><circle cx="972" cy="232" r="6"/><circle cx="894" cy="226" r="5"/><circle cx="950" cy="214" r="5"/></g></g>
 <g fill="#f2c14e">${[[918,262],[938,256],[952,266],[926,246]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.500"/>`).join("")}</g>
 <g stroke="#d8960f" stroke-width="2.500" stroke-linecap="round"><path d="M982 222l6-6M884 216l-6-6M952 202v-8"/></g>
 ${hs(31,100,190,26,-28)}${hs(30,276,238,-30,-34)}${hs(33,276,292,-52,6)}${hs(32,420,268,26,-30)}${hs(20,770,262,34,-36)}${hs(19,930,256,-34,-32)}
@@ -710,9 +711,181 @@ const front=`<svg class="ly" data-f="1" viewBox="0 0 1440 460" preserveAspectRat
 <g fill="#3f9f57"><path d="M1170 372q-40-30-34-76q26 24 34 76z"/><path d="M1170 372q-8-60 16-92q14 44-16 92z"/><path d="M1170 372q30-36 50-28q-14 26-50 28z"/></g><g fill="#5fb060"><path d="M1170 372q-22-44-6-70q12 30 6 70z"/></g></g>
 <g filter="url(#sh)"><ellipse cx="1262" cy="430" rx="34" ry="12" fill="#f2c14e"/><circle cx="1238" cy="420" r="11" fill="#f2c14e"/><path d="M1230 412l2-9 6 6zM1242 409l5-8 3 9z" fill="#f2c14e"/><path d="M1294 430q16-2 14-16" fill="none" stroke="#f2c14e" stroke-width="6" stroke-linecap="round"/></g>
 <path d="M1232 421q2 2 4 0M1240 421q2 2 4 0" stroke="#5a3a22" stroke-width="1.500" fill="none" stroke-linecap="round"/><g stroke="#d8960f" stroke-width="3" stroke-linecap="round"><path d="M1256 420v10M1270 420v10M1284 424v8"/></g>
-<text x="1250" y="398" ${F} font-size="11" fill="#9aa5b8">Z z</text>
+<text x="1250" y="398" ${F} font-size="11" fill="#9aa5b8" class="a-zz">Z z</text>
 <g filter="url(#sh)"><path d="M1340 436v-50h84v50z" fill="#e2b06a"/><path d="M1340 402h84M1340 418h84" stroke="#c98a45" stroke-width="2"/><circle cx="1362" cy="380" r="13" fill="#e8664a"/><circle cx="1390" cy="376" r="15" fill="#f5913a"/><path d="M1404 386q10-22 22-20q-2 16-22 20z" fill="#3f9f57"/></g>
 ${hs(7,215,372,44,-14)}${hs(18,453,326,26,-30)}${hs(22,560,330,14,-32)}${hs(23,640,334,14,-30)}${hs(21,730,316,26,-34)}${hs(10,930,312,46,-34)}
+</svg>`;
+return [back,mid,front]}
+
+// ---- v11: 3まいめ「どうぶつえん」 ----
+Q.push(
+{t:"iki",u:1,q:"きりんは なんで くびが ながいの？",k:"きりん キリン くび 首 ながい",a:"たかい きの はっぱを たべられるから、という かんがえが いちばん ゆうめい。でも まだ しらべている ところだよ。",b:"くびが ながいと、ほかの どうぶつが とどかない たかい えだの はっぱを たべられる。おす どうしが くびを ぶつけあって たたかうのに やくだつから、という かんがえも あるよ。あんなに ながくても、くびの ほねの かずは ひとと おなじ 7こ。1こ 1こが とても ながいんだ。",y:"",o:"首が長くなった理由は、高い葉を食べるため、オス同士の争いのため、など複数の説があり、決着していません。首の骨（頸椎）が7個なのは、ほとんどの哺乳類に共通です。"},
+{t:"iki",q:"ぞうは なんで はなが ながいの？",k:"ぞう ゾウ 象 はな 鼻 ながい",a:"ながい はなは、てのように つかえる べんりな どうぐだから。",b:"ぞうの はなは、はなと うわくちびるが いっしょに のびた もの。ほねは なくて きんにくで できているので、じゆうに うごくよ。たべものを つかむ、みずを すいあげて くちに はこぶ、においを かぐ、なかまに さわる。からだが おおきくて あたまを さげにくいので、はなが てのかわりなんだ。",y:"ストローで みずを すこし すって、うえを ゆびで おさえて もちあげてみよう。みずが おちないね。ぞうも はなに みずを ためて はこぶよ。",o:"鼻で水を飲むのではなく、鼻に吸い上げた水を口に入れて飲みます。鼻の先の突起で小さな物もつまめます。"},
+{t:"iki",u:1,q:"しまうまは なんで しましま なの？",k:"しまうま シマウマ しましま しま 縞",a:"じつは まだ ぜんぶは わかっていないんだ。",b:"むかしは「てきから みつかりにくく するため」と かんがえられていたよ。さいきんの けんきゅうでは、ちを すう あぶや はえが、しまもようには とまりにくい ことが わかってきた。しまの もようは 1とう ずつ ちがって、ひとの しもんの ように おなじ ものは ないんだ。",y:"",o:"虫よけの説が近年有力ですが、体温を調節する説などもあり、決着はついていません。"},
+{t:"iki",q:"フラミンゴは なんで ピンクいろ なの？",k:"フラミンゴ ピンク いろ 色",a:"たべものに はいっている あかい いろの もとが、はねに たまるから。",b:"フラミンゴは、みずの なかの ちいさな えびの なかまや も を たべる。その なかに はいっている あかい いろの もとが、からだに たまって はねが ピンクに なるよ。うまれた ばかりの ひなは はいいろや しろ。たべて そだつ うちに ピンクに なるんだ。",y:"",o:"色のもとはカロテノイドで、にんじんのカロテンの仲間です。動物園では色が薄くならないよう、色素を含むえさを与えています。"},
+{t:"iki",q:"ペンギンは なんで とべないの？",k:"ペンギン とべない とぶ 飛ぶ およぐ",a:"そらを とぶ かわりに、みずの なかを およぐ からだに なったから。",b:"ペンギンの つばさは、ちいさくて かたい いたの よう。そらを とぶには むかないけれど、みずを かくのに ぴったりで、うみの なかを とぶように およぐよ。ほねも ほかの とりより おもくて、もぐりやすい。さかなを とるには、およぎが じょうずな ほうが よかったんだ。",y:"",o:"ペンギンの祖先は飛べる鳥でした。翼は「フリッパー」と呼ばれます。空を飛ぶ鳥の骨が軽いこと（にわのカード）と比べると話が広がります。"},
+{t:"iki",q:"ライオンの おすには なんで たてがみが あるの？",k:"ライオン たてがみ おす オス",a:"つよくて げんきな おすだと、めすや ほかの おすに つたえる ため。",b:"たてがみは おとなの おすに だけ はえるよ。こくて りっぱな たてがみは、げんきで つよい しるし。めすは りっぱな たてがみの おすを えらびやすく、ほかの おすは たたかうのを さけやすいと いわれているよ。たたかう ときに くびを まもる、という かんがえも あるけれど、こちらは はっきり していないんだ。",y:"",o:"たてがみの色や長さは、栄養状態や年齢、気温でも変わります。暑い地域ではたてがみの少ないオスもいます。"},
+{t:"iki",u:1,q:"パンダは なんで しろくろ なの？",k:"パンダ しろくろ 白黒 しろ くろ",a:"ゆきにも もりの かげにも かくれやすいから、という かんがえが あるよ。",b:"しろい ところは ゆきの なかで、くろい ところは もりの かげで 目だちにくい。パンダは ふゆも ねむらずに ゆきやまと もりを あるくので、どちらでも かくれやすい いろに なった、と かんがえる がくしゃが いるよ。目の まわりや みみの くろは、なかまを みわける しるし かもしれないんだ。",y:"",o:"近年の研究で示された説で、まだ確定ではありません。「かもしれない」をそのまま伝えてください。"},
+{t:"iki",q:"カンガルーは なんで おなかに ふくろが あるの？",k:"カンガルー ふくろ 袋 おなか あかちゃん",a:"とても ちいさく うまれた あかちゃんを、ふくろの なかで そだてるから。",b:"カンガルーの あかちゃんは、うまれた とき まめつぶ くらいの おおきさ。じぶんで おかあさんの おなかを よじのぼって ふくろに はいり、なかで おちちを のんで おおきく なるよ。はんとし くらい たつと、ふくろから かおを だすんだ。ふくろが あるのは めすだけ。",y:"",o:"袋で子を育てる動物を有袋類といい、コアラやウォンバットも仲間です。"}
+);
+const AN={
+giraffe:f=>`<g filter="url(#${f})"><rect x="-34" y="-72" width="10" height="72" rx="5" fill="#dba93c"/><rect x="22" y="-72" width="10" height="72" rx="5" fill="#dba93c"/>
+<g class="a-tail"><path d="M-46-100q-12 20-8 44" fill="none" stroke="#f2c14e" stroke-width="5" stroke-linecap="round"/><circle cx="-54" cy="-52" r="6" fill="#8a5a2a"/></g>
+<rect x="-22" y="-72" width="11" height="72" rx="5" fill="#f2c14e"/><rect x="34" y="-72" width="11" height="72" rx="5" fill="#f2c14e"/>
+<ellipse cx="2" cy="-94" rx="48" ry="30" fill="#f2c14e"/><path d="M14-104L58-214q10-8 18 2L52-78z" fill="#f2c14e"/>
+<ellipse cx="56" cy="-226" rx="7" ry="11" fill="#f2c14e" transform="rotate(-40 56 -226)"/><rect x="64" y="-246" width="5" height="16" rx="2.500" fill="#f2c14e"/><rect x="74" y="-247" width="5" height="16" rx="2.500" fill="#f2c14e"/>
+<ellipse cx="78" cy="-218" rx="20" ry="13" fill="#f2c14e"/><ellipse class="a-chew" cx="94" cy="-212" rx="13" ry="10" fill="#f8dc8c"/></g>
+<circle cx="66.500" cy="-247" r="4" fill="#8a5a2a"/><circle cx="76.500" cy="-248" r="4" fill="#8a5a2a"/><circle cx="78" cy="-221" r="2.600" fill="#2b2f55"/><g class="a-chew"><circle cx="100" cy="-214" r="1.400" fill="#8a5a2a"/><path d="M90-206q6 3 12 0" stroke="#8a5a2a" stroke-width="1.600" fill="none" stroke-linecap="round"/></g>
+<path d="M17-112L56-210" stroke="#b8762a" stroke-width="5" stroke-linecap="round"/>
+<g fill="#c98532">${[[-24,-100,9],[-4,-84,8],[18,-100,9],[34,-86,7],[-30,-80,6],[2,-110,6],[38,-126,7],[46,-150,6],[53,-174,6],[61,-196,5],[-17,-50,4],[39,-46,4],[-29,-36,3.500]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}</g>`,
+elephant:f=>`<g filter="url(#${f})"><rect x="-52" y="-56" width="22" height="56" rx="9" fill="#8f9ab0"/><rect x="18" y="-56" width="22" height="56" rx="9" fill="#8f9ab0"/>
+<path d="M-70-96q-14 14-10 36" fill="none" stroke="#a9b3c6" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="-6" cy="-88" rx="68" ry="50" fill="#a9b3c6"/><rect x="-30" y="-56" width="24" height="56" rx="10" fill="#a9b3c6"/><rect x="40" y="-56" width="24" height="56" rx="10" fill="#a9b3c6"/>
+<circle cx="62" cy="-104" r="38" fill="#a9b3c6"/><path class="a-trunk" d="M90-100q18 30 8 62q-4 16 14 10" fill="none" stroke="#a9b3c6" stroke-width="18" stroke-linecap="round"/>
+<ellipse class="a-ear" cx="40" cy="-102" rx="24" ry="34" fill="#8f9ab0"/></g>
+<path d="M80-76q8 14 20 10" fill="none" stroke="#fffdf8" stroke-width="6" stroke-linecap="round"/><circle cx="74" cy="-112" r="3.400" fill="#2b2f55"/>
+<g stroke="#8f9ab0" stroke-width="2" fill="none" stroke-linecap="round"><path d="M96-78h10M98-64h10M96-50h10"/></g>
+<g fill="#e3e8f0"><circle cx="-24" cy="-3" r="3"/><circle cx="-14" cy="-3" r="3"/><circle cx="46" cy="-3" r="3"/><circle cx="56" cy="-3" r="3"/></g>`,
+zebra:f=>{const st=[];for(let x=-34;x<=24;x+=11){const h=24*Math.sqrt(1-(x/46)**2)-3;st.push(`<path d="M${x+3} ${-64-h}L${x-3} ${-64+h}"/>`)}
+return `<g filter="url(#${f})"><rect x="-36" y="-46" width="9" height="46" rx="4" fill="#e3e6ee"/><rect x="24" y="-46" width="9" height="46" rx="4" fill="#e3e6ee"/><rect x="-26" y="-46" width="9" height="46" rx="4" fill="#fffdf8"/><rect x="34" y="-46" width="9" height="46" rx="4" fill="#fffdf8"/>
+<ellipse cx="0" cy="-64" rx="46" ry="24" fill="#fffdf8"/><path d="M24-78L50-126q12-4 14 6L48-52z" fill="#fffdf8"/><path d="M50-134l4-13 7 11z" fill="#fffdf8"/><ellipse cx="66" cy="-122" rx="20" ry="12" fill="#fffdf8" transform="rotate(20 66 -122)"/><ellipse cx="80" cy="-116" rx="9" ry="8" fill="#2b2f55"/></g>
+<g stroke="#2b2f55" stroke-width="5" stroke-linecap="round" fill="none">${st.join("")}<path d="M36-84l10 6M41-98l11 5M47-112l10 4M-34-32h5M-24-22h5M26-32h5M36-22h5M-34-14h5M36-10h5"/></g>
+<path d="M28-82L50-130" stroke="#2b2f55" stroke-width="6" stroke-linecap="round"/><path class="a-tail" d="M-45-68q-12 10-8 30" stroke="#2b2f55" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="63" cy="-126" r="2.600" fill="#2b2f55"/>`},
+lion:(f,mane=1)=>`<g filter="url(#${f})"><g class="a-tail"><path d="M-46-58q-22-6-24 16" fill="none" stroke="#e2a84e" stroke-width="6" stroke-linecap="round"/><circle cx="-70" cy="-40" r="7" fill="#8a4f1e"/></g>
+<rect x="-34" y="-40" width="13" height="40" rx="6" fill="#cf9440"/><rect x="18" y="-40" width="13" height="40" rx="6" fill="#cf9440"/>
+<ellipse cx="-4" cy="-54" rx="46" ry="24" fill="#e2a84e"/><rect x="-22" y="-40" width="14" height="40" rx="6" fill="#e2a84e"/><rect x="30" y="-40" width="14" height="40" rx="6" fill="#e2a84e"/>
+${mane?`<g fill="#a8672a">${[0,40,80,120,160,200,240,280,320].map(a=>`<circle cx="${(46+27*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(-80+27*Math.sin(a*Math.PI/180)).toFixed(1)}" r="14"/>`).join("")}<circle cx="46" cy="-80" r="30"/></g>`:""}
+<circle cx="30" cy="-99" r="7" fill="#e2a84e"/><circle cx="62" cy="-99" r="7" fill="#e2a84e"/><circle cx="46" cy="-78" r="21" fill="#f0c070"/></g>
+<circle cx="38" cy="-82" r="2.600" fill="#2b2f55"/><circle cx="54" cy="-82" r="2.600" fill="#2b2f55"/><path d="M42-74h8l-4 5z" fill="#8a4f1e"/><path d="M46-69q-5 6-9 2M46-69q5 6 9 2" stroke="#8a4f1e" stroke-width="1.600" fill="none" stroke-linecap="round"/>`,
+panda:f=>`<g filter="url(#${f})"><ellipse cx="-26" cy="-10" rx="18" ry="13" fill="#2b2f3f"/><ellipse cx="26" cy="-10" rx="18" ry="13" fill="#2b2f3f"/><ellipse cx="0" cy="-42" rx="40" ry="38" fill="#fffdf8"/>
+<path d="M-38-62q38-22 76 0q-4 18-38 14t-38-14z" fill="#2b2f3f"/><circle cx="-24" cy="-116" r="11" fill="#2b2f3f"/><circle cx="24" cy="-116" r="11" fill="#2b2f3f"/><circle cx="0" cy="-92" r="30" fill="#fffdf8"/>
+<ellipse cx="-34" cy="-46" rx="11" ry="20" fill="#2b2f3f" transform="rotate(-25 -34 -46)"/><ellipse cx="30" cy="-50" rx="11" ry="20" fill="#2b2f3f" transform="rotate(50 30 -50)"/></g>
+<ellipse cx="-11" cy="-94" rx="7" ry="9" fill="#2b2f3f" transform="rotate(20 -11 -94)"/><ellipse cx="11" cy="-94" rx="7" ry="9" fill="#2b2f3f" transform="rotate(-20 11 -94)"/><circle cx="-10" cy="-95" r="2.200" fill="#fff"/><circle cx="10" cy="-95" r="2.200" fill="#fff"/><ellipse cx="0" cy="-82" rx="4" ry="3" fill="#2b2f3f"/><path d="M0-79q-4 5-8 2M0-79q4 5 8 2" stroke="#2b2f3f" stroke-width="1.500" fill="none" stroke-linecap="round"/>
+<path d="M38-24L54-112" stroke="#5fb060" stroke-width="6" stroke-linecap="round"/><path d="M52-100q14-10 22-4q-10 8-22 4zM48-78q14-8 20-2q-10 6-20 2z" fill="#3f9f57"/>`,
+flamingo:(f,bend,col="#f58fa8",dk="#e86f8f")=>`<g stroke="${dk}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M-4-50V0"/>${bend?'<path d="M6-50l8 20l-14 6"/>':'<path d="M6-50V0"/>'}</g>
+<g filter="url(#${f})"><ellipse cx="0" cy="-62" rx="27" ry="17" fill="${col}"/><path d="M18-66q22-8 14-30t6-34" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round"/><circle cx="39" cy="-132" r="9" fill="${col}"/><path d="M44-137q16 0 14 15l-9-6z" fill="#fffdf8"/><path d="M58-122l-9-6l6-2q4 2 3 8z" fill="#2b2f55"/><path d="M-22-64q14-14 36-2q-12 14-36 2z" fill="${dk}"/></g><circle cx="41" cy="-134" r="1.800" fill="#2b2f55"/>`,
+penguin:f=>`<g filter="url(#${f})"><ellipse cx="-9" cy="-2" rx="9" ry="4" fill="#f5913a"/><ellipse cx="9" cy="-2" rx="9" ry="4" fill="#f5913a"/><path d="M-20-30q0-44 20-44t20 44q0 26-20 26t-20-26z" fill="#2b2f55"/><ellipse cx="-22" cy="-34" rx="6" ry="18" fill="#2b2f55" transform="rotate(14 -22 -34)"/><ellipse cx="22" cy="-34" rx="6" ry="18" fill="#2b2f55" transform="rotate(-14 22 -34)"/><path d="M-13-28q0-22 13-22t13 22q0 20-13 20t-13-20z" fill="#fffdf8"/></g>
+<circle cx="-6" cy="-60" r="2.400" fill="#fff"/><circle cx="6" cy="-60" r="2.400" fill="#fff"/><circle cx="-6" cy="-60" r="1.200" fill="#2b2f55"/><circle cx="6" cy="-60" r="1.200" fill="#2b2f55"/><path d="M-4-55h8l-4 6z" fill="#f5913a"/><path d="M-10-46q10-5 20 0" stroke="#ffd84d" stroke-width="3" fill="none"/>`,
+kangaroo:f=>`<g filter="url(#${f})"><path d="M-20-30q-40 10-58 28" fill="none" stroke="#c98a55" stroke-width="13" stroke-linecap="round"/>
+<path d="M-28-34q-10-50 22-82q20-4 26 12q8 40-8 72q-20 14-40-2z" fill="#c98a55"/><ellipse cx="-8" cy="-22" rx="24" ry="20" fill="#b87a47"/><path d="M-12-7h44q7 0 7 7h-58z" fill="#b87a47"/>
+<ellipse cx="10" cy="-150" rx="6" ry="16" fill="#b87a47" transform="rotate(-14 10 -150)"/><ellipse cx="24" cy="-152" rx="6" ry="16" fill="#c98a55" transform="rotate(10 24 -152)"/>
+<ellipse cx="26" cy="-128" rx="19" ry="14" fill="#c98a55" transform="rotate(-12 26 -128)"/><ellipse cx="40" cy="-123" rx="10" ry="8" fill="#ddb083"/></g>
+<ellipse cx="8" cy="-76" rx="3" ry="7" fill="#ddb083"/><ellipse cx="19" cy="-76" rx="3" ry="7" fill="#ddb083"/><circle cx="13" cy="-63" r="9" fill="#ddb083"/><circle cx="10" cy="-65" r="1.300" fill="#2b2f55"/><circle cx="17" cy="-65" r="1.300" fill="#2b2f55"/>
+<path d="M-4-62q16 26 34 0q2 22-16 26t-18-26z" fill="#d9a877"/><path d="M-4-62q16 26 34 0" fill="none" stroke="#8a5a2a" stroke-width="2" stroke-linecap="round"/>
+<path d="M18-90q14 6 16 18" fill="none" stroke="#b87a47" stroke-width="7" stroke-linecap="round"/>
+<circle cx="30" cy="-131" r="2.400" fill="#2b2f55"/><circle cx="48" cy="-124" r="2" fill="#2b2f55"/>`,
+chameleon:f=>`<g filter="url(#${f})"><path d="M-30-14q-26 2-26 22a12 12 0 0 0 22 4a7 7 0 0 0-11-6" fill="none" stroke="#5fb060" stroke-width="7" stroke-linecap="round"/>
+<path d="M-34-12q10-30 46-26q22 4 28 20q-10 16-40 16q-24 0-34-10z" fill="#5fb060"/><path d="M22-36q14-18 24 0q-4 8-14 6z" fill="#3f9f57"/>
+<rect x="-14" y="-6" width="6" height="14" rx="3" fill="#3f9f57"/><rect x="12" y="-6" width="6" height="14" rx="3" fill="#3f9f57"/></g>
+<circle cx="28" cy="-24" r="8" fill="#8fcf7a"/><circle class="a-eye" cx="30" cy="-24" r="3" fill="#2b2f55"/><path d="M36-11h7" stroke="#2b6b3a" stroke-width="2" stroke-linecap="round"/>
+<g fill="#ffd84d"><circle cx="-12" cy="-24" r="3"/><circle cx="2" cy="-28" r="3"/><circle cx="-2" cy="-14" r="2.500"/><circle cx="14" cy="-18" r="2.500"/></g>`};
+const put=(x,y,s,inner,flip)=>`<g transform="translate(${x},${y}) scale(${flip?-s:s},${s})">${inner}</g>`;
+const fly=(x,y)=>`<g transform="translate(${x},${y})"><ellipse rx="5" ry="3.500" fill="#2b2f55"/><ellipse cx="-2" cy="-4" rx="4" ry="2.500" fill="#cfd6e2"/><ellipse cx="3" cy="-4" rx="4" ry="2.500" fill="#cfd6e2"/></g>`;
+ZU[34]=()=>Zw("#e6f4fb",`<rect y="184" width="340" height="16" fill="#8fcf7a"/>
+ ${G(`<rect x="262" y="60" width="12" height="126" rx="4" fill="#8a6a4a"/><ellipse cx="266" cy="46" rx="62" ry="30" fill="#3f9f57"/><ellipse cx="236" cy="62" rx="26" ry="14" fill="#5fb060"/>`)}
+ ${put(150,186,.66,AN.giraffe("zs"))}${put(52,186,.6,AN.zebra("zs"))}
+ <line x1="8" y1="104" x2="120" y2="104" stroke="#d8433a" stroke-width="2" stroke-dasharray="4 5"/>${L(10,98,"ここまでしか とどかない","#d8433a",10)}
+ ${A(150,22,198,34,"3f9f57",3)}${L(22,24,"たかい はっぱに とどく","#2b6b3a",11)}
+ <g fill="#d8433a">${[0,1,2,3,4,5,6].map(i=>`<circle cx="${164+i*4.3}" cy="${112-i*10.5}" r="2.600"/>`).join("")}</g>
+ ${L(8,60,"くびの ほねは ひとと",IK,10)}${L(8,73,"おなじ 7こ",IK,10)}<line x1="112" y1="62" x2="170" y2="84" stroke="#2b2f55" stroke-width="1.500"/>`,"きりんは たかい はっぱに とどく");
+ZU[35]=()=>Zw("#eef3f8",`<rect y="184" width="340" height="16" fill="#cfe0b8"/>${put(96,186,.92,AN.elephant("zs"))}
+ ${Nb(222,34,1)}${L(238,38,"たべものを つかむ",IK,11)}${Nb(222,66,2,"#3d8fd6")}${L(238,70,"みずを はこぶ",IK,11)}${Nb(222,98,3,"#3f9f57")}${L(238,102,"においを かぐ",IK,11)}${Nb(222,130,4,"#e8664a")}${L(238,134,"なかまに さわる",IK,11)}
+ <line x1="200" y1="150" x2="216" y2="160" stroke="#2b2f55" stroke-width="1.500"/>${L(220,166,"ほねは なくて",IK,10)}${L(220,179,"きんにくで うごく",IK,10)}`,"ぞうの はなの つかいみち");
+ZU[36]=()=>{const stripes=Array.from({length:7},(_,i)=>`<rect x="${24+i*20}" y="40" width="10" height="100" fill="#2b2f55"/>`).join("");
+ return Zw("#f4efe2",`${G(`<rect x="20" y="40" width="136" height="100" rx="10" fill="#fffdf8"/><rect x="184" y="40" width="136" height="100" rx="10" fill="#b98a58"/>`)}<g clip-path="inset(0 round 10px)">${stripes}</g>
+ <rect x="20" y="40" width="136" height="100" rx="10" fill="none" stroke="#f4efe2" stroke-width="2"/>
+ ${fly(70,22)}${fly(118,18)}${P("M74 28q8 16 22 4","d8433a",2.400,"3 4")}${P("M112 26q-14 14-26 2","d8433a",2.400,"3 4")}
+ ${fly(222,70)}${fly(262,100)}${fly(292,62)}${fly(240,122)}
+ ${L(88,160,"しましま",IK,12,"middle")}${L(88,178,"むしが とまりにくい","#d8433a",11,"middle")}
+ ${L(252,160,"しまが ない",IK,12,"middle")}${L(252,178,"むしが とまる",IK,11,"middle")}
+ ${L(170,14,"あぶや はえ",IK,10,"middle")}`,"しまもようには むしが とまりにくい")};
+ZU[37]=()=>Zw("#e3f3f8",`<rect y="150" width="340" height="50" fill="#9fd4f2"/>
+ <g fill="#e8664a">${[[30,166],[46,180],[62,162],[78,178],[94,168],[38,190],[86,190],[110,184]].map(([x,y])=>`<path d="M${x} ${y}q5-6 10 0q-3 5-10 0z"/>`).join("")}</g><g stroke="#3f9f57" stroke-width="3" stroke-linecap="round" fill="none"><path d="M20 198q-4-12 2-20M124 198q4-10-2-18"/></g>
+ ${L(70,142,"あかい いろの もとが",IK,10,"middle")}${L(70,154,"はいった えび・も","#d8433a",10,"middle")}
+ ${put(176,150,.62,AN.flamingo("zs",0,"#c9cdd6","#aab2c2"))}${L(180,170,"ひな：はいいろ","#2b2f55",10,"middle")}
+ ${A(120,110,150,100,"d8433a",3)}${L(134,90,"たべる","#d8433a",11,"middle")}
+ ${A(206,112,244,104,"d8433a",3)}${L(224,36,"いろが",IK,10,"middle")}${L(224,48,"たまる",IK,10,"middle")}
+ ${put(280,150,.9,AN.flamingo("zs",1))}${L(284,170,"おとな：ピンク","#2b2f55",10,"middle")}`,"たべものの いろで ピンクに なる");
+ZU[38]=()=>Zw("#dff1fc",`<rect x="170" width="170" height="200" fill="#3d8fd6"/><path d="M170 30q20-8 42 0t44 0t44 0t40 0V0H170z" fill="#dff1fc"/>
+ ${G(`<path d="M20 86q30-34 62-8q32-28 62 4q-34-12-58 12q-28-22-66-8z" fill="#fffdf8"/><circle cx="84" cy="86" r="9" fill="#fffdf8"/><path d="M92 86l10 3l-10 3z" fill="#f5913a"/>`)}<circle cx="87" cy="84" r="1.500" fill="#2b2f55"/>
+ ${cloud(50,36,.7)}${cloud(132,150,.6)}
+ ${L(85,124,"うすくて かるい つばさ",IK,10,"middle")}${L(85,138,"→ そらを とぶ","#3d8fd6",11,"middle")}
+ <g transform="translate(252,104) rotate(62)">${AN.penguin("zs")}</g>
+ <g fill="#dff1fc" opacity=".8"><circle cx="212" cy="96" r="4"/><circle cx="200" cy="80" r="3"/><circle cx="222" cy="72" r="2.500"/></g>
+ ${P("M214 128q-16 8-30 4","ffffff",2.400,"3 4")}
+ ${L(255,164,"かたい いたの つばさ","#fff",10,"middle")}${L(255,180,"→ みずを かいて およぐ","#ffe27a",11,"middle")}`,"ペンギンの つばさは およぐため");
+ZU[39]=()=>Zw("#f8ecd2",`<rect y="170" width="340" height="30" fill="#e0c88a"/>${put(84,172,.86,AN.lion("zs",0))}${put(236,172,1.02,AN.lion("zs",1))}
+ ${L(90,24,"めす",IK,13,"middle")}${L(90,40,"たてがみは ない",IK,10,"middle")}
+ ${L(250,22,"おとなの おす","#a8672a",13,"middle")}${L(250,38,"こくて りっぱ ＝ つよい しるし","#a8672a",10,"middle")}
+ ${L(170,192,"めすや ほかの おすに つたえる",IK,11,"middle")}`,"たてがみは つよさの しるし");
+ZU[40]=()=>Zw("#f4f8fc",`<rect x="170" width="170" height="200" fill="#2f4f3f"/><rect y="176" width="170" height="24" fill="#fff"/><rect x="170" y="176" width="170" height="24" fill="#243c30"/>
+ <g fill="#243c30">${[190,226,296,326].map(x=>`<rect x="${x}" y="20" width="10" height="160" rx="3"/>`).join("")}</g><g fill="#3f6f52">${[[196,40],[232,70],[300,34],[322,90]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="22" ry="9"/>`).join("")}</g>
+ <g fill="#fff">${[[20,30],[60,60],[130,24],[150,80],[30,110]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3"/>`).join("")}</g>
+ ${put(86,180,.9,AN.panda("zs"))}${put(262,180,.9,AN.panda("zs"))}
+ ${L(86,20,"ゆきの なか","#2b2f55",12,"middle")}${L(86,36,"しろが かくれる","#3d8fd6",10,"middle")}
+ ${L(256,20,"もりの かげ","#fff",12,"middle")}${L(256,36,"くろが かくれる","#ffe27a",10,"middle")}`,"しろは ゆきに くろは かげに かくれる");
+ZU[41]=()=>Zw("#f6ecd9",`<rect y="184" width="340" height="16" fill="#d9c08a"/>${put(266,186,1.05,AN.kangaroo("zs"))}
+ ${G(`<circle cx="52" cy="62" r="40" fill="#c98a55"/><circle cx="150" cy="118" r="44" fill="#e9c39a"/>`)}
+ <g stroke="#b87a47" stroke-width="2" stroke-linecap="round">${[[30,50],[44,84],[66,44],[74,78],[36,70]].map(([x,y])=>`<path d="M${x} ${y}l3-7"/>`).join("")}</g>
+ <ellipse cx="52" cy="68" rx="5" ry="8" fill="#f6a8a0"/>${A(52,56,52,34,"d8433a",2.600)}
+ ${Nb(18,22,1)}${L(32,116,"まめつぶ くらいで",IK,10)}${L(32,129,"うまれて よじのぼる",IK,10)}
+ <path d="M112 100q38 30 76 0" fill="none" stroke="#8a5a2a" stroke-width="3" stroke-linecap="round"/><circle cx="150" cy="128" r="14" fill="#f6a8a0"/><ellipse cx="143" cy="112" rx="3" ry="7" fill="#f6a8a0"/><ellipse cx="156" cy="112" rx="3" ry="7" fill="#f6a8a0"/><path d="M144 128q2-2 4 0M153 128q2-2 4 0" stroke="#8a5a2a" stroke-width="1.400" fill="none"/>
+ ${Nb(112,76,2,"#3d8fd6")}${L(132,178,"ふくろで おちちを のむ",IK,10,"middle")}
+ ${Nb(232,64,3,"#3f9f57")}${L(196,22,"おおきく なって",IK,10,"middle")}${L(196,35,"かおを だす",IK,10,"middle")}
+ ${A(96,78,112,92,"2b2f55",2)}${A(194,118,246,120,"2b2f55",2)}`,"あかちゃんは ふくろで そだつ");
+
+WORLDS.zoo={n:"どうぶつえん",qs:[34,35,37,36,38,39,41,40,15]};
+const EYEZ={34:["f",176,230,300],35:["f",420,310,260],36:["f",590,330,200],39:["f",752,310,200],40:["f",920,320,190],37:["g",220,350,210],38:["g",640,356,200],41:["g",940,350,210],15:["g",1206,290,170]};
+function layersZ(){
+const tree=(x,y,s=1,c="#3f9f57",c2="#5fb060")=>`<g transform="translate(${x},${y}) scale(${s})"><rect x="-5" y="-40" width="10" height="42" rx="3" fill="#8a6a4a"/><circle cx="0" cy="-60" r="28" fill="${c}"/><circle cx="-16" cy="-46" r="16" fill="${c2}"/><circle cx="16" cy="-48" r="14" fill="${c}"/></g>`;
+const back=`<svg class="ly" data-f="0.3" viewBox="0 0 700 460" preserveAspectRatio="none" style="width:${700/360*100}%"><defs>
+<filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="2.5" stdDeviation="2" flood-color="#1c2046" flood-opacity=".26"/></filter><filter id="soft"><feGaussianBlur stdDeviation="1.2"/></filter>
+<linearGradient id="zsky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7cc4f2"/><stop offset="1" stop-color="#dff3fc"/></linearGradient></defs>
+<rect width="700" height="460" fill="url(#zsky)"/><circle cx="560" cy="70" r="54" fill="#ffe27a" opacity=".3"/><circle cx="560" cy="70" r="26" fill="#ffe27a"/>
+<g class="a-drift" fill="#fff" filter="url(#sh)"><path d="M60 96a18 18 0 0 1 18-18 26 26 0 0 1 50 4 16 16 0 0 1 2 32H74a16 16 0 0 1-14-18z"/><path d="M300 60a12 12 0 0 1 12-12 17 17 0 0 1 33 2 11 11 0 0 1 1 22h-36a11 11 0 0 1-10-12z" opacity=".9"/><path d="M430 140a11 11 0 0 1 11-11 16 16 0 0 1 31 3 10 10 0 0 1 1 20h-34a10 10 0 0 1-9-12z" opacity=".85"/></g>
+<path d="M0 300q90-70 190-30t180-30t200 10t130-20v230H0z" fill="#a8dc9a"/><path d="M0 330q120-40 240-10t230-20t230 10v150H0z" fill="#8fd080"/>
+<g filter="url(#sh)">${tree(40,318,1.1)}${tree(118,312,.8,"#5fb060","#8fcf7a")}${tree(470,300,1)}${tree(540,306,.8,"#5fb060","#8fcf7a")}${tree(640,300,1.1)}</g>
+<g filter="url(#sh)"><rect x="236" y="196" width="16" height="120" rx="4" fill="#d8733a"/><rect x="388" y="196" width="16" height="120" rx="4" fill="#d8733a"/><path d="M226 200q94-70 188 0v22q-94-56-188 0z" fill="#e8664a"/><rect x="262" y="176" width="116" height="34" rx="10" fill="#fffdf8"/></g>
+<text x="320" y="199" text-anchor="middle" font-family="Mochiy Pop P One,sans-serif" font-size="15" fill="#e8664a">どうぶつえん</text>
+<g class="a-sway" filter="url(#sh)"><path d="M210 150v40" stroke="#8a6a4a" stroke-width="1.500"/><ellipse cx="210" cy="136" rx="12" ry="15" fill="#ffd84d"/><path d="M428 140v52" stroke="#8a6a4a" stroke-width="1.500"/><ellipse cx="428" cy="126" rx="12" ry="15" fill="#7fb6ea"/><path d="M446 158v36" stroke="#8a6a4a" stroke-width="1.500"/><ellipse cx="446" cy="146" rx="10" ry="13" fill="#f08a80"/></g>
+<g fill="none" stroke="#fffdf8" stroke-width="2" stroke-linecap="round"><path d="M150 120q6-7 12 0q6-7 12 0M610 150q5-6 10 0q5-6 10 0"/></g>
+</svg>`;
+const fence=Array.from({length:26},(_,i)=>`<rect x="${i*40+6}" y="372" width="8" height="40" rx="3" fill="#b9824e"/>`).join("");
+const mid=`<svg class="ly" data-f="0.6" viewBox="0 0 1008 460" preserveAspectRatio="none" style="width:${1008/360*100}%">
+<path d="M0 318q130-22 260-6t250-8t250 6t248-8v158H0z" fill="#9bd67f"/><path d="M0 356q250-16 504-4t504-6v114H0z" fill="#86c96c"/>
+<g filter="url(#sh)"><rect x="262" y="150" width="14" height="230" rx="5" fill="#8a6a4a"/><path d="M270 240l-34-40" stroke="#8a6a4a" stroke-width="8" stroke-linecap="round"/><ellipse cx="262" cy="134" rx="78" ry="30" fill="#3f9f57"/><ellipse cx="222" cy="188" rx="34" ry="14" fill="#5fb060"/><ellipse cx="300" cy="118" rx="40" ry="18" fill="#5fb060"/></g>
+${put(120,384,1,AN.giraffe("sh"))}
+<ellipse cx="500" cy="392" rx="46" ry="9" fill="#9fd4f2"/><ellipse cx="500" cy="391" rx="34" ry="5" fill="#cbe9f9"/>
+${put(396,386,1,AN.elephant("sh"))}
+<g fill="#6fb85a">${[[540,372],[620,368],[650,378]].map(([x,y])=>`<path d="M${x} ${y}q-4-14 0-20q4 6 0 20zM${x+6} ${y}q2-12 8-16q0 8-8 16zM${x-6} ${y}q-2-12-8-16q0 8 8 16z"/>`).join("")}</g>
+${put(590,384,1.05,AN.zebra("sh"))}
+<g filter="url(#sh)"><path d="M680 384q4-44 50-48q60-6 84 20q16 18 8 28z" fill="#b8ad9c"/><path d="M700 350q30-14 70-8" stroke="#d2c8b8" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+${put(748,338,.92,AN.lion("sh"))}
+<g stroke="#5fb060" stroke-width="7" stroke-linecap="round">${[866,884,962,980].map((x,i)=>`<path d="M${x} 384V${200+i%2*30}"/>`).join("")}</g><g stroke="#3f9f57" stroke-width="2">${[866,884,962,980].map((x,i)=>[240,290,340].map(y=>`<path d="M${x-4} ${y+i%2*12}h8"/>`).join("")).join("")}</g>
+<g fill="#3f9f57">${[[866,210],[884,236],[962,206],[980,238]].map(([x,y])=>`<path d="M${x} ${y}q16-12 26-4q-12 10-26 4zM${x} ${y+12}q-16-12-26-4q12 10 26 4z"/>`).join("")}</g>
+${put(922,386,1,AN.panda("sh"))}
+<g filter="url(#sh)">${fence}<rect x="0" y="380" width="1008" height="7" rx="3" fill="#c9965e"/><rect x="0" y="398" width="1008" height="7" rx="3" fill="#c9965e"/></g>
+${hs(34,198,166,-32,-22)}${hs(35,494,330,28,-30)}${hs(36,596,300,-6,-44)}${hs(39,790,262,34,-30)}${hs(40,922,296,-44,-40)}
+</svg>`;
+const front=`<svg class="ly" data-f="1" viewBox="0 0 1440 460" preserveAspectRatio="none" style="width:400%">
+<path d="M0 420q360-10 720 0t720-4v44H0z" fill="#ecd9a8"/><g fill="#d9c08a">${Array.from({length:18},(_,i)=>`<ellipse cx="${40+i*80}" cy="${440+i%3*6}" rx="9" ry="3"/>`).join("")}</g>
+<g filter="url(#sh)"><ellipse cx="220" cy="414" rx="150" ry="22" fill="#7fc4ee"/></g><ellipse cx="220" cy="412" rx="120" ry="14" fill="#a9dcf7"/>
+<g stroke="#3f9f57" stroke-width="4" stroke-linecap="round" fill="none"><path d="M82 418q-8-30 2-50M96 420q2-26 14-40M346 418q8-28-2-46M358 420q-2-22-12-34"/></g>
+${put(160,412,.9,AN.flamingo("sh",0),1)}<g class="a-sway">${put(232,414,1.05,AN.flamingo("sh",1))}</g>${put(300,410,.8,AN.flamingo("sh",0))}
+<g fill="none" stroke="#fffdf8" stroke-width="2" opacity=".8"><ellipse cx="232" cy="414" rx="16" ry="3"/><ellipse cx="160" cy="412" rx="14" ry="3"/></g>
+<g transform="translate(432,358) scale(1.2)">${kid(0,0,"#ffd84d","#3a2e2a",`<circle cx="-6" cy="-10" r="2" fill="#3a2e2a"/><circle cx="6" cy="-10" r="2" fill="#3a2e2a"/><path d="M-5-3q5 5 10 0" stroke="#b5564a" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="-11" cy="-5" r="3" fill="#f6a8a0" opacity=".7"/><circle cx="11" cy="-5" r="3" fill="#f6a8a0" opacity=".7"/>`,"#3d8fd6")}<path d="M-15 12q-16-6-22-20" fill="none" stroke="#ffd84d" stroke-width="7" stroke-linecap="round"/></g>
+<g filter="url(#sh)"><path d="M540 428v-30q0-10 10-10h180q10 0 10 10v30z" fill="#eaf6fd"/><path d="M548 392h184" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M740 428v-18h70q10 0 10 10v8z" fill="#7fc4ee"/></g>
+<path d="M746 416h66" stroke="#cbe9f9" stroke-width="3" stroke-linecap="round" stroke-dasharray="10 8"/>
+<g class="a-wad">${put(586,390,.95,AN.penguin("sh"))}</g><g class="a-wad" style="animation-delay:-.35s">${put(700,390,.8,AN.penguin("sh"))}</g>${put(644,390,1.15,AN.penguin("sh"))}
+<g transform="translate(782,412) rotate(80)">${AN.penguin("sh").replace(/<ellipse cx="-?9" cy="-2"[^>]*>/g,"")}</g>
+<path d="M850 428q60-14 180 0z" fill="#86c96c"/>
+${put(940,426,1.05,AN.kangaroo("sh"))}
+<g transform="translate(1080,358) scale(1.2)">${kid(0,0,"#f08a80","#6b4a2e",`<circle cx="-6" cy="-10" r="2" fill="#3a2e2a"/><circle cx="6" cy="-10" r="2" fill="#3a2e2a"/><ellipse cx="0" cy="-3" rx="3" ry="2.500" fill="#b5564a"/><circle cx="-11" cy="-5" r="3" fill="#f6a8a0" opacity=".7"/><circle cx="11" cy="-5" r="3" fill="#f6a8a0" opacity=".7"/>`,"#8a64c8")}<path d="M15 12q14-8 16-24" fill="none" stroke="#f08a80" stroke-width="7" stroke-linecap="round"/><path d="M31-12V-62" stroke="#8a6a4a" stroke-width="1.200"/><ellipse cx="31" cy="-78" rx="13" ry="16" fill="#7fb6ea"/></g>
+<g filter="url(#sh)"><rect x="1150" y="300" width="14" height="130" rx="5" fill="#8a6a4a"/><path d="M1156 318q50-22 120-16" fill="none" stroke="#8a6a4a" stroke-width="10" stroke-linecap="round"/><path d="M1158 360q-30-14-50-6" fill="none" stroke="#8a6a4a" stroke-width="8" stroke-linecap="round"/>
+<ellipse cx="1280" cy="296" rx="24" ry="11" fill="#5fb060"/><ellipse cx="1104" cy="346" rx="22" ry="10" fill="#3f9f57"/><ellipse cx="1150" cy="290" rx="30" ry="14" fill="#3f9f57"/></g>
+${put(1210,296,1,AN.chameleon("sh"))}
+<g fill="#f08a80"><circle cx="1340" cy="424" r="5"/><circle cx="1362" cy="430" r="5"/><circle cx="1390" cy="422" r="5"/><circle cx="1414" cy="428" r="5"/></g><g fill="#ffd84d"><circle cx="1340" cy="424" r="2"/><circle cx="1362" cy="430" r="2"/><circle cx="1390" cy="422" r="2"/><circle cx="1414" cy="428" r="2"/></g>
+${hs(37,246,300,34,-24)}${hs(38,644,352,34,-44)}${hs(41,954,360,44,-8)}${hs(15,1212,280,10,-36)}
 </svg>`;
 return [back,mid,front]}
 
