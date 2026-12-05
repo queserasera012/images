@@ -71,12 +71,12 @@ function setMute(on) {
 }
 if (NATIVE) native('volume', { sfx: ui.mute ? 0 : 1 }); // はじめに 知らせる
 
-// ---- 曲（BGM・2026-12-05）：夜の準備と 営業で 1曲ずつ。日報の あいだは 鳴らさない（黒字・赤字の音を 聞かせる）----
+// ---- 曲（BGM・2026-12-05）：夜の準備と、営業は 立つ店ごとに 1曲。日報の あいだは 鳴らさない（黒字・赤字の音を 聞かせる）----
 // アプリでは native/feel.js が鳴らす。ウェブの試作では bgm/*.m4a を <audio loop> で（はじめて 画面に さわってから）
 const musicWeb = {};
 let musicNow = null;
 let musicUnlocked = NATIVE;
-function musicTrack() { return s.phase === 'service' ? 'service' : s.phase === 'night' ? 'night' : null; }
+function musicTrack() { return s.phase === 'service' ? S.genreOf(s) : s.phase === 'night' ? 'night' : null; } // 営業の曲は 立つ店ごと
 function music() {
   const want = ui.bgmOff ? null : musicTrack();
   if (NATIVE) { native('music', { track: musicTrack(), on: !ui.bgmOff }); return; }

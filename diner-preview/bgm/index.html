@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diner Street の曲（聞き比べ）</title>
+<style>
+  body { margin: 0; font-family: 'Hiragino Maru Gothic ProN', 'Zen Maru Gothic', sans-serif; background: #ffe9c7; color: #3a2a1a; }
+  header { background: #ff7a3d; color: #fff; padding: 18px 16px 14px; }
+  h1 { margin: 0; font-size: 20px; }
+  header p { margin: 6px 0 0; font-size: 13px; opacity: .9; }
+  main { padding: 12px; max-width: 520px; margin: 0 auto; }
+  .song { background: #fff; border-radius: 16px; padding: 12px 14px; margin: 10px 0; box-shadow: 0 4px 0 #e8b98a; }
+  .song h2 { margin: 0; font-size: 16px; }
+  .song small { display: block; margin: 4px 0 8px; color: #8a6a4a; font-size: 12px; }
+  audio { width: 100%; }
+  .note { font-size: 12px; color: #8a6a4a; line-height: 1.6; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Diner Street の曲</h1>
+  <p>曲だけを聞き比べるための紙です（ゲームには入りません）。どれもくり返して鳴ります。</p>
+</header>
+<main id="list"></main>
+<script>
+  const SONGS = [
+    ['night', '夜の準備（どの店でも）', 'ゆったり・ヘ長調・45秒'],
+    ['washoku', '1号店 まちかど食堂（営業）', '民謡の音階ではずむ・118 BPM・33秒'],
+    ['chuka', '2号店 中華 まんぷく亭（営業）', '五音の音階・二胡のような音・木魚・112 BPM・34秒'],
+    ['burger', '3号店 バーガー スマイル（営業）', '50年代のロックンロール・150 BPM・26秒'],
+    ['cafe', '4号店 カフェ こもれび（営業）', 'ボサノバ・鉄琴の音・100 BPM・38秒'],
+    ['italian', '5号店 トラットリア ソーレ（営業）', 'タランテラ（8分の6拍子）・26秒'],
+  ];
+  const list = document.getElementById('list');
+  for (const [id, name, desc] of SONGS) {
+    const d = document.createElement('div');
+    d.className = 'song';
+    d.innerHTML = `<h2>${name}</h2><small>${desc}</small><audio controls loop preload="none" src="${id}.m4a"></audio>`;
+    list.append(d);
+  }
+  // 1つ鳴らしたら ほかは止める
+  document.addEventListener('play', (e) => { for (const a of document.querySelectorAll('audio')) if (a !== e.target) a.pause(); }, true);
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = 'ゲームでは 日報の画面では曲を止め、黒字・赤字の音を聞かせます。曲と効果音は「記録」の紙とひと休みの画面で別々に切れます。';
+  list.append(n);
+</script>
+</body>
