@@ -43,7 +43,7 @@ function native(type, extra = {}) {
   return new Promise((resolve) => {
     waiting[id] = resolve;
     try { window.ReactNativeWebView.postMessage(JSON.stringify({ id, type, ...extra })); } catch { delete waiting[id]; resolve(false); }
-    if (['backup', 'awake', 'notify', 'feel', 'volume'].includes(type)) { delete waiting[id]; resolve(true); } // 答えを待たない頼み
+    if (['backup', 'awake', 'notify', 'feel', 'volume', 'music'].includes(type)) { delete waiting[id]; resolve(true); } // 答えを待たない頼み
   });
 }
 if (NATIVE) window.__dinerNativeReply = (id, result) => { const r = waiting[id]; delete waiting[id]; if (r) r(result); };
@@ -69,7 +69,32 @@ function setMute(on) {
   ui.mute = !!on; saveUi();
   if (NATIVE) native('volume', { sfx: ui.mute ? 0 : 1 });
 }
-if (NATIVE) native('volume', { sfx: ui.mute ? 0 : 1 });
+if (NATIVE) native('volume', { sfx: ui.mute ? 0 : 1 }); // はじめに 知らせる
+
+// ---- 曲（BGM・2026-12-05）：夜の準備と 営業で 1曲ずつ。日報の あいだは 鳴らさない（黒字・赤字の音を 聞かせる）----
+// アプリでは native/feel.js が鳴らす。ウェブの試作では bgm/*.m4a を <audio loop> で（はじめて 画面に さわってから）
+const musicWeb = {};
+let musicNow = null;
+let musicUnlocked = NATIVE;
+function musicTrack() { return s.phase === 'service' ? 'service' : s.phase === 'night' ? 'night' : null; }
+function music() {
+  const want = ui.bgmOff ? null : musicTrack();
+  if (NATIVE) { native('music', { track: musicTrack(), on: !ui.bgmOff }); return; }
+  if (!musicUnlocked || document.hidden) { for (const a of Object.values(musicWeb)) a.pause(); musicNow = null; return; }
+  if (want === musicNow) return;
+  for (const [k, a] of Object.entries(musicWeb)) if (k !== want) a.pause();
+  musicNow = want;
+  if (!want) return;
+  try {
+    const a = (musicWeb[want] ??= Object.assign(new Audio(`bgm/${want}.m4a`), { loop: true, volume: 0.4 }));
+    a.currentTime = 0; a.play().catch(() => { musicNow = null; });
+  } catch { /* 鳴らせなくても よい */ }
+}
+if (!NATIVE) {
+  document.addEventListener('pointerdown', () => { if (!musicUnlocked) { musicUnlocked = true; music(); } }, { capture: true });
+  document.addEventListener('visibilitychange', () => { musicNow = null; music(); });
+}
+function setBgm(on) { ui.bgmOff = !on; saveUi(); music(); }
 
 // ---- ショップ（アプリ内課金）・大売り出しの券・お願いの手紙・お知らせ（2026-11-03 オーナー決定）----
 // 広告なしパス：ストアが 持っているかを 覚えている（復元できる）。券：買った合計は アプリ（native/cloud.js）、使った数は セーブ（s.sale.used）
@@ -523,7 +548,7 @@ function renderReport() {
   $('report').innerHTML = reportPaper(r, { live: true });
   wireBranchRows($('report'));
   countUp($('profitNum'), r.profit + (r.adBonus || 0));
-  if (r.profit > 0 && !r.felt) { r.felt = true; sfx('coin'); }
+  if (!r.felt) { r.felt = true; sfx(r.profit + (r.adBonus || 0) > 0 ? 'coin' : 'loss'); }
   const ad = $('adProfit');
   if (ad) onTap(ad, () => showAd(() => { S.watchAd(s, 'profit'); save(); renderReport(); }));
   onTap($('toNight'), () => { S.toNight(s); save(); show(); });
@@ -945,6 +970,7 @@ const PANELS = {
       bottom: `<button class="chunky wide" data-do="records">記録を みる（日報・あゆみ）</button>`,
       records: `<h3>記録</h3>${reports || chips ? `<div class="sec">これまでの日報 <small>（タップで ひらく）</small></div>${chips}<div class="days">${reports || '<p class="asknote">まだ 日報が ない（アルバイトだけで 回した日は 休みの日を 除いて ここに 入る）</p>'}</div>` : ''}
       <div class="sec">あゆみ</div><ol class="ayumi">${log}</ol>
+      <div class="sec">曲</div><div class="langs"><button class="chunky ${ui.bgmOff ? '' : 'yel'}" data-do="bgm" data-arg="1">鳴らす</button><button class="chunky ${ui.bgmOff ? 'yel' : ''}" data-do="bgm" data-arg="0">鳴らさない</button></div>
       <div class="sec">効果音</div><div class="langs"><button class="chunky ${ui.mute ? '' : 'yel'}" data-do="mute" data-arg="0">鳴らす</button><button class="chunky ${ui.mute ? 'yel' : ''}" data-do="mute" data-arg="1">鳴らさない</button></div>
       <div class="sec">ことば <small>Language</small></div><div class="langs">${LANGS.map((l) => `<button class="chunky ${getLang() === l.id ? 'yel' : ''}" data-do="lang" data-arg="${l.id}">${l.label}</button>`).join('')}</div>
       ${NATIVE ? `<div class="sec">手紙の お知らせ</div><div class="langs"><button class="chunky ${ui.notify ? 'yel' : ''}" data-do="notify" data-arg="1">出す</button><button class="chunky ${ui.notify ? '' : 'yel'}" data-do="notify" data-arg="0">出さない</button></div>` : ''}
@@ -1161,6 +1187,7 @@ function doNight(what, arg, el) {
       break;
     }
     case 'ad': showAd(() => { S.watchAd(s, arg); save(); renderNight(); renderTop(); }, arg); return;
+    case 'bgm': setBgm(arg === '1'); doNight('records'); return;
     case 'mute': setMute(arg === '1'); if (!ui.mute) sfx('serve'); doNight('records'); return;
     case 'lang': setLang(arg); scheduleNotify(); doNight('records'); return;
     case 'notify':
@@ -1310,9 +1337,12 @@ onTap($('pauseBtn'), () => {
   overlay(`<h3>ひと休み</h3><p>営業の途中で閉じると、この日は開店前から やり直しになります。</p>
     ${DEBUG ? '<button class="chunky" id="dbgEnd">（試し）すぐ閉店する</button><button class="chunky" id="dbgMoney">（試し）＋¥50,000・評判＋20</button>' : ''}
     <button class="big go" data-close>営業にもどる</button>
-    <button class="chunky wide" id="muteBtn" style="margin-top:10px">効果音：${ui.mute ? '鳴らさない' : '鳴らす'}</button>
+    <button class="chunky wide" id="bgmBtn" style="margin-top:10px">曲：${ui.bgmOff ? '鳴らさない' : '鳴らす'}</button>
+    <button class="chunky wide" id="muteBtn" style="margin-top:6px">効果音：${ui.mute ? '鳴らさない' : '鳴らす'}</button>
     ${s.today && s.today.snap ? (s.today.t <= DAY.undoUntil ? '<button class="chunky wide" id="backPrep" style="margin-top:10px">開店前に もどって 準備から やり直す</button>'
       : '<p style="margin:10px 0 0;font-size:12px;font-weight:800;color:var(--ink2);text-align:center">開店前に もどれるのは 12時まで</p>') : ''}`, () => { paused = false; });
+  const gb = $('bgmBtn');
+  if (gb) onTap(gb, () => { setBgm(!!ui.bgmOff); gb.textContent = `曲：${ui.bgmOff ? '鳴らさない' : '鳴らす'}`; });
   const mb = $('muteBtn');
   if (mb) onTap(mb, () => { setMute(!ui.mute); mb.textContent = `効果音：${ui.mute ? '鳴らさない' : '鳴らす'}`; });
   // 間違えて 開店したとき：開店前の 写しに 戻す（仕入れも 戻る・2026-11-03 オーナー）
@@ -1464,6 +1494,7 @@ function show() {
   if (s.phase === 'night') { renderNight(); if (s.faceDay && !s.faceSeen) faceScene(); else { rivalScenes(); if ($('overlay').hidden && !reviewLetter()) checkLetter(); } }
   if (s.phase === 'service') renderService();
   renderTop();
+  music();
 }
 
 // 開店中は 画面を スリープさせない（Screen Wake Lock・Safari 16.4 / Chrome）。一時停止と 閉店で 離す。

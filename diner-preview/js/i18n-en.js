@@ -568,6 +568,8 @@ export const EN = {
  "（タップで ひらく）": " (tap to open)",
  "記録": "Records",
  "効果音": "Sound effects",
+ "曲": "Music",
+ "曲：{0}": "Music: {0}",
  "鳴らす": "On",
  "鳴らさない": "Off",
  "効果音：{0}": "Sound effects: {0}",
