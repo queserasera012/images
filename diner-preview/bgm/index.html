@@ -13,14 +13,17 @@
   .song { background: #fff; border-radius: 16px; padding: 12px 14px; margin: 10px 0; box-shadow: 0 4px 0 #e8b98a; }
   .song h2 { margin: 0; font-size: 16px; }
   .song small { display: block; margin: 4px 0 8px; color: #8a6a4a; font-size: 12px; }
-  audio { width: 100%; }
+  .row { display: flex; gap: 8px; }
+  .row button { flex: 1; font: inherit; font-weight: 700; font-size: 14px; padding: 10px; border-radius: 12px; border: 2px solid #3a2a1a; background: #fff; }
+  .row button.on { background: #ffd23f; }
+  .t { font-size: 12px; color: #8a6a4a; margin-top: 6px; min-height: 1em; }
   .note { font-size: 12px; color: #8a6a4a; line-height: 1.6; }
 </style>
 </head>
 <body>
 <header>
   <h1>Diner Street の曲</h1>
-  <p>曲だけを聞き比べるための紙です（ゲームには入りません）。どれもくり返して鳴ります。</p>
+  <p>曲だけを聞き比べるための紙です（ゲームには入りません）。ゲームと同じ鳴らし方で、つなぎ目なしにくり返します。</p>
 </header>
 <main id="list"></main>
 <script>
@@ -32,18 +35,38 @@
     ['cafe', '4号店 カフェ こもれび（営業）', 'ボサノバ・鉄琴の音・100 BPM・38秒'],
     ['italian', '5号店 トラットリア ソーレ（営業）', 'タランテラ（8分の6拍子）・26秒'],
   ];
+  // ゲームと同じ：Web Audio で ファイルの中の 輪（前後に 同じ音の 余白）を loopStart〜loopEnd で 回す
+  const LOOPS = { night: [0.5, 45.714281], washoku: [0.5, 32.542375], chuka: [0.5, 34.285719], burger: [0.5, 25.6], cafe: [0.5, 38.4], italian: [0.5, 25.714281] };
+  let ctx = null; let cur = null; const bufs = {};
   const list = document.getElementById('list');
+  function stop() { if (cur) { try { cur.src.stop(); } catch {} cur.btn.classList.remove('on'); cur = null; } }
+  async function play(id, btn, seam) {
+    const again = cur && cur.btn === btn;
+    stop();
+    if (again) return;
+    ctx ??= new (window.AudioContext || window.webkitAudioContext)();
+    try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch {}
+    await ctx.resume();
+    btn.classList.add('on');
+    bufs[id] ??= await fetch(`${id}.m4a?v=3`).then((r) => r.arrayBuffer()).then((d) => new Promise((ok, ng) => ctx.decodeAudioData(d, ok, ng)));
+    if (!btn.classList.contains('on')) return;
+    const [start, len] = LOOPS[id];
+    const src = ctx.createBufferSource();
+    src.buffer = bufs[id]; src.loop = true; src.loopStart = start; src.loopEnd = start + len;
+    const g = ctx.createGain(); g.gain.value = 0.7; src.connect(g); g.connect(ctx.destination);
+    src.start(0, seam ? start + len - 5 : start); // つなぎ目を聞く：終わりの 5秒前から
+    cur = { src, btn };
+  }
   for (const [id, name, desc] of SONGS) {
     const d = document.createElement('div');
     d.className = 'song';
-    d.innerHTML = `<h2>${name}</h2><small>${desc}</small><audio controls loop preload="none" src="${id}.m4a?v=2"></audio>`;
+    d.innerHTML = `<h2>${name}</h2><small>${desc}</small><div class="row"><button data-k="0">▶ はじめから</button><button data-k="1">▶ つなぎ目を聞く</button></div>`;
+    for (const b of d.querySelectorAll('button')) b.onclick = () => play(id, b, b.dataset.k === '1');
     list.append(d);
   }
-  // 1つ鳴らしたら ほかは止める
-  document.addEventListener('play', (e) => { for (const a of document.querySelectorAll('audio')) if (a !== e.target) a.pause(); }, true);
   const n = document.createElement('p');
   n.className = 'note';
-  n.textContent = 'ゲームでは 日報の画面では曲を止め、黒字・赤字の音を聞かせます。曲と効果音は「記録」の紙とひと休みの画面で別々に切れます。';
+  n.textContent = '「つなぎ目を聞く」は 曲の終わりの5秒前から鳴らして、頭へ戻るところを聞けます。もう一度押すと止まります。ゲームでは 日報の画面では曲を止め、黒字・赤字の音を聞かせます。曲と効果音の大きさは「記録」の紙とひと休みの画面で 0〜5 の段で選べます。';
   list.append(n);
 </script>
 </body>

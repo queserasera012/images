@@ -4,6 +4,7 @@ import { personSVG, LOOK_COUNT } from './people.js';
 import { stationSVG } from './kitchen-art.js';
 import { exteriorSVG, festivalSVG, townSVG, rivalSVG } from './exterior.js';
 import { foodSVG } from './food-art.js';
+import BGM_LOOPS from './bgm-loops.js';
 import { initLang, setLang, getLang, LANGS, missing } from './i18n.js';
 import { DAY, DEMAND, DISHES, STATIONS, STAFF, INGREDIENTS, TRIAL_COST, REGULARS, WEATHER, STAGES, ADS, GENRES, BRANCH_ORDER, BRANCH_LATER, EVENTS, FAST, GUEST, TOWN, MANAGER, ASK, STORIES, STORY_AT, BUILD, FESTIVAL, DECO, STANCES, RIVAL, STORE, SALE } from './config.js';
 
@@ -43,14 +44,38 @@ function native(type, extra = {}) {
   return new Promise((resolve) => {
     waiting[id] = resolve;
     try { window.ReactNativeWebView.postMessage(JSON.stringify({ id, type, ...extra })); } catch { delete waiting[id]; resolve(false); }
-    if (['backup', 'awake', 'notify', 'feel', 'volume', 'music'].includes(type)) { delete waiting[id]; resolve(true); } // 答えを待たない頼み
+    if (['backup', 'awake', 'notify', 'feel', 'volume'].includes(type)) { delete waiting[id]; resolve(true); } // 答えを待たない頼み
   });
 }
 if (NATIVE) window.__dinerNativeReply = (id, result) => { const r = waiting[id]; delete waiting[id]; if (r) r(result); };
 
+// ---- 音量の段（2026-12-05 オーナー「アルクエストみたいに 段階的に」）：曲と効果音を 0（鳴らさない）〜5 で えらぶ。数はアルクエストと同じ ----
+// 段は ui.musicLv ui.sfxLv（セーブとは別）。前の 入／切（ui.bgmOff ui.mute）は 切＝0・入＝はじめの段 に読みかえる
+const VOL_STEPS = 5;
+const MUSIC_VOLUME = [0, 0.08, 0.16, 0.28, 0.45, 0.7];
+const SFX_VOLUME = [0, 0.2, 0.4, 0.6, 0.8, 1];
+const VOL_START = { music: 4, sfx: 5 }; // はじめの段（これまでの 大きさ）
+function volLv(key) {
+  const v = ui[`${key}Lv`];
+  if (Number.isFinite(v)) return Math.max(0, Math.min(VOL_STEPS, Math.round(v)));
+  return (key === 'music' ? ui.bgmOff : ui.mute) ? 0 : VOL_START[key];
+}
+function setVol(key, lv) {
+  ui[`${key}Lv`] = Math.max(0, Math.min(VOL_STEPS, lv)); delete ui.bgmOff; delete ui.mute; saveUi();
+  if (key === 'sfx') { tellSfxVolume(); sfx('serve'); } else music();
+}
+// 段を えらぶ 棒（記録の紙・ひと休みの紙）。「切」と 右ほど 高い 5本。押すと data-arg="music:3" の 段に
+function volBar(key) {
+  const lv = volLv(key);
+  let h = `<div class="vol"><button class="chunky ${lv === 0 ? 'yel' : ''}" data-do="vol" data-arg="${key}:0">切</button><span class="bars">`;
+  for (let i = 1; i <= VOL_STEPS; i++) h += `<button class="${i <= lv ? 'on' : ''}" data-do="vol" data-arg="${key}:${i}" aria-label="${i}"><i style="height:${30 + i * 14}%"></i></button>`;
+  return `${h}</span></div>`;
+}
+const volArg = (arg) => { const [k, v] = String(arg).split(':'); setVol(k, +v); };
+
 // ---- 効果音（2026-12-05・レビュー「効果音や BGM がないので少し寂しい」）----
 // 音は tools/make-sfx.mjs が作る WAV。アプリでは native/feel.js が鳴らす（ほかのアプリの音楽を止めない・マナーモードで鳴らさない・振動も そちら）。
-// ウェブの試作では sfx/*.wav を そのまま鳴らす。入／切は 記録の紙と ひと休みの紙（ui.mute・セーブとは別）
+// ウェブの試作では sfx/*.wav を そのまま鳴らす
 const sfxLast = {};
 const sfxWeb = {};
 function sfx(name) {
@@ -58,44 +83,99 @@ function sfx(name) {
   if (now - (sfxLast[name] || 0) < 120) return; // 同じ音が 重なって うるさく ならないように
   sfxLast[name] = now;
   if (NATIVE) { native('feel', { name }); return; }
-  if (ui.mute) return;
+  const vol = SFX_VOLUME[volLv('sfx')];
+  if (!vol) return;
   try {
     const a = (sfxWeb[name] ??= new Audio(`sfx/${name}.wav`));
     const p = a.paused ? a : a.cloneNode();
-    p.volume = 0.8; p.currentTime = 0; p.play().catch(() => {});
+    p.volume = vol; p.currentTime = 0; p.play().catch(() => {});
   } catch { /* 鳴らせなくても よい */ }
 }
-function setMute(on) {
-  ui.mute = !!on; saveUi();
-  if (NATIVE) native('volume', { sfx: ui.mute ? 0 : 1 });
-}
-if (NATIVE) native('volume', { sfx: ui.mute ? 0 : 1 }); // はじめに 知らせる
+function tellSfxVolume() { if (NATIVE) native('volume', { sfx: SFX_VOLUME[volLv('sfx')] }); }
+tellSfxVolume(); // はじめに 知らせる
 
 // ---- 曲（BGM・2026-12-05）：夜の準備と、営業は 立つ店ごとに 1曲。日報の あいだは 鳴らさない（黒字・赤字の音を 聞かせる）----
-// アプリでは native/feel.js が鳴らす。ウェブの試作では bgm/*.m4a を <audio loop> で（はじめて 画面に さわってから）
-const musicWeb = {};
-let musicNow = null;
-let musicUnlocked = NATIVE;
+// 🎼 つなぎ目なしで 回す（オーナー「小節の流れで シームレスに」）：<audio loop> や アプリの 再生は 終わりで 頭へ 戻るときに すき間が出る
+// （m4a の 頭の 無音も 入る）。そこで アプリでも ウェブでも Web Audio で、ファイルの 中の 輪（js/bgm-loops.js・前後に 同じ音の 余白つき）を
+// loopStart〜loopEnd で 回す。曲は ウェブでは bgm/*.m4a、アプリでは HTML に 埋めた もの（tools/bundle-native.mjs の window.__DINER_BGM）。
+// アプリの WebView では navigator.audioSession を ambient に（ほかのアプリの 音楽を 止めない・マナーモードで 鳴らない）。
+// 鳴らすのは 画面に さわってから（iOS の きまり）。画面を 離れたら 止め、広告の あいだも 止める（アプリの 'hold'）
+const BGM_FADE = 0.6;
+const bgm = { ctx: null, master: null, buffers: {}, loading: {}, now: null, src: null, gain: null, unlocked: false, hold: false };
+if (DEBUG) window.__bgm = bgm; // 試しの 画面から 見る
+function bgmCtx() {
+  if (bgm.ctx) return bgm.ctx;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { /* 古い iOS */ }
+  bgm.ctx = new AC();
+  bgm.master = bgm.ctx.createGain();
+  bgm.master.connect(bgm.ctx.destination);
+  return bgm.ctx;
+}
+async function bgmBytes(name) {
+  const b64 = window.__DINER_BGM?.[name];
+  if (b64) { const bin = atob(b64); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
+  const r = await fetch(`bgm/${name}.m4a?v=3`);
+  return r.arrayBuffer();
+}
+function bgmBuffer(name) {
+  if (bgm.buffers[name]) return Promise.resolve(bgm.buffers[name]);
+  return (bgm.loading[name] ??= bgmBytes(name)
+    .then((data) => new Promise((ok, ng) => bgm.ctx.decodeAudioData(data, ok, ng)))
+    .then((buf) => {
+      // 覚えておくのは 2曲まで（1曲 数MB に なるため）
+      const keep = Object.keys(bgm.buffers);
+      if (keep.length >= 2) delete bgm.buffers[keep.find((k) => k !== bgm.now) ?? keep[0]];
+      bgm.buffers[name] = buf; return buf;
+    })
+    .finally(() => { delete bgm.loading[name]; }));
+}
+function bgmStop() {
+  if (!bgm.src) return;
+  const { src, gain } = bgm;
+  const t = bgm.ctx.currentTime;
+  gain.gain.cancelScheduledValues(t);
+  gain.gain.setValueAtTime(gain.gain.value, t);
+  gain.gain.linearRampToValueAtTime(0, t + BGM_FADE);
+  try { src.stop(t + BGM_FADE + 0.05); } catch { /* */ }
+  bgm.src = null; bgm.gain = null;
+}
 function musicTrack() { return s.phase === 'service' ? S.genreOf(s) : s.phase === 'night' ? 'night' : null; } // 営業の曲は 立つ店ごと
 function music() {
-  const want = ui.bgmOff ? null : musicTrack();
-  if (NATIVE) { native('music', { track: musicTrack(), on: !ui.bgmOff }); return; }
-  if (!musicUnlocked || document.hidden) { for (const a of Object.values(musicWeb)) a.pause(); musicNow = null; return; }
-  if (want === musicNow) return;
-  for (const [k, a] of Object.entries(musicWeb)) if (k !== want) a.pause();
-  musicNow = want;
-  if (!want) return;
-  try {
-    const a = (musicWeb[want] ??= Object.assign(new Audio(`bgm/${want}.m4a`), { loop: true, volume: 0.4 }));
-    a.currentTime = 0; a.play().catch(() => { musicNow = null; });
-  } catch { /* 鳴らせなくても よい */ }
+  const vol = MUSIC_VOLUME[volLv('music')];
+  const want = vol > 0 && bgm.unlocked && !bgm.hold && !document.hidden ? musicTrack() : null;
+  if (!bgmCtx()) return;
+  bgm.master.gain.setTargetAtTime(vol, bgm.ctx.currentTime, 0.05);
+  if (!want) {
+    bgmStop(); bgm.now = null;
+    if (bgm.ctx.state === 'running' && (document.hidden || bgm.hold)) setTimeout(() => { if (!bgm.src) bgm.ctx.suspend().catch(() => {}); }, (BGM_FADE + 0.1) * 1000);
+    return;
+  }
+  if (bgm.ctx.state !== 'running') bgm.ctx.resume().catch(() => {});
+  if (want === bgm.now) return;
+  bgmStop();
+  bgm.now = want;
+  bgmBuffer(want).then((buf) => {
+    if (bgm.now !== want || bgm.src) return; // 読みこむ あいだに 変わった
+    const [start, len] = BGM_LOOPS[want] || [0, buf.duration];
+    const src = bgm.ctx.createBufferSource();
+    src.buffer = buf; src.loop = true; src.loopStart = start; src.loopEnd = start + len;
+    const gain = bgm.ctx.createGain();
+    const t = bgm.ctx.currentTime;
+    gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(1, t + BGM_FADE);
+    src.connect(gain); gain.connect(bgm.master);
+    src.start(t, start);
+    bgm.src = src; bgm.gain = gain;
+  }).catch(() => { if (bgm.now === want) bgm.now = null; });
 }
-if (!NATIVE) {
-  document.addEventListener('pointerdown', () => { if (!musicUnlocked) { musicUnlocked = true; music(); } }, { capture: true });
-  document.addEventListener('visibilitychange', () => { musicNow = null; music(); });
-}
-function setBgm(on) { ui.bgmOff = !on; saveUi(); music(); }
-
+// iOS は 画面に さわった その場で 音の 準備を しないと 鳴らない
+document.addEventListener('pointerdown', () => {
+  if (!bgmCtx()) return;
+  if (bgm.ctx.state !== 'running') bgm.ctx.resume().catch(() => {});
+  if (!bgm.unlocked) { bgm.unlocked = true; music(); }
+}, { capture: true });
+document.addEventListener('visibilitychange', () => music());
 // ---- ショップ（アプリ内課金）・大売り出しの券・お願いの手紙・お知らせ（2026-11-03 オーナー決定）----
 // 広告なしパス：ストアが 持っているかを 覚えている（復元できる）。券：買った合計は アプリ（native/cloud.js）、使った数は セーブ（s.sale.used）
 const store = { noAds: !!ui.noAds, bought: Number(ui.bought) || 0, prices: {} };
@@ -117,6 +197,8 @@ if (NATIVE) window.__dinerNativeEvent = (name, data) => {
   if (name === 'tickets' && Number.isFinite(data) && data > store.bought) { store.bought = data; ui.bought = data; saveUi(); toast('大売り出しの券が 届いた'); renderTop(); }
   // App Store の 課金の宣伝から 来た：ショップを 開く（買うかは そこで 決めてもらう）
   if (name === 'promoted') setTimeout(() => shopSheet(), 600);
+  // 広告の あいだ・アプリが 後ろに 回った あいだは 曲を 止める
+  if (name === 'hold') { bgm.hold = !!data; music(); }
 };
 // 手紙の しるし：夕方6時で 1日が かわる（6時より前は きのうの手紙）
 function letterKeyNow(d = new Date()) {
@@ -970,8 +1052,8 @@ const PANELS = {
       bottom: `<button class="chunky wide" data-do="records">記録を みる（日報・あゆみ）</button>`,
       records: `<h3>記録</h3>${reports || chips ? `<div class="sec">これまでの日報 <small>（タップで ひらく）</small></div>${chips}<div class="days">${reports || '<p class="asknote">まだ 日報が ない（アルバイトだけで 回した日は 休みの日を 除いて ここに 入る）</p>'}</div>` : ''}
       <div class="sec">あゆみ</div><ol class="ayumi">${log}</ol>
-      <div class="sec">曲</div><div class="langs"><button class="chunky ${ui.bgmOff ? '' : 'yel'}" data-do="bgm" data-arg="1">鳴らす</button><button class="chunky ${ui.bgmOff ? 'yel' : ''}" data-do="bgm" data-arg="0">鳴らさない</button></div>
-      <div class="sec">効果音</div><div class="langs"><button class="chunky ${ui.mute ? '' : 'yel'}" data-do="mute" data-arg="0">鳴らす</button><button class="chunky ${ui.mute ? 'yel' : ''}" data-do="mute" data-arg="1">鳴らさない</button></div>
+      <div class="sec">曲の 大きさ</div>${volBar('music')}
+      <div class="sec">効果音の 大きさ</div>${volBar('sfx')}
       <div class="sec">ことば <small>Language</small></div><div class="langs">${LANGS.map((l) => `<button class="chunky ${getLang() === l.id ? 'yel' : ''}" data-do="lang" data-arg="${l.id}">${l.label}</button>`).join('')}</div>
       ${NATIVE ? `<div class="sec">手紙の お知らせ</div><div class="langs"><button class="chunky ${ui.notify ? 'yel' : ''}" data-do="notify" data-arg="1">出す</button><button class="chunky ${ui.notify ? '' : 'yel'}" data-do="notify" data-arg="0">出さない</button></div>` : ''}
       <div class="sec">やり直す</div><button class="chunky wide" data-do="reset">はじめから やり直す</button>
@@ -1187,8 +1269,16 @@ function doNight(what, arg, el) {
       break;
     }
     case 'ad': showAd(() => { S.watchAd(s, arg); save(); renderNight(); renderTop(); }, arg); return;
-    case 'bgm': setBgm(arg === '1'); doNight('records'); return;
-    case 'mute': setMute(arg === '1'); if (!ui.mute) sfx('serve'); doNight('records'); return;
+    case 'vol': { // その場で 棒だけ 描き直す（紙の 位置を 動かさない）
+      volArg(arg);
+      const box = el && el.closest('.vol');
+      if (box) {
+        const t = document.createElement('div'); t.innerHTML = volBar(String(arg).split(':')[0]);
+        const nb = t.firstElementChild; box.replaceWith(nb);
+        for (const b of nb.querySelectorAll('[data-do=vol]')) onTap(b, () => doNight('vol', b.dataset.arg, b));
+      }
+      return;
+    }
     case 'lang': setLang(arg); scheduleNotify(); doNight('records'); return;
     case 'notify':
       if (arg === '1') native('notify-ask').then((r) => { ui.notify = !!(r && r.granted); ui.notifyAsked = true; saveUi(); scheduleNotify(); if (!ui.notify) toast('iPhone の 設定で お知らせを 許可してください'); doNight('records'); });
@@ -1337,14 +1427,15 @@ onTap($('pauseBtn'), () => {
   overlay(`<h3>ひと休み</h3><p>営業の途中で閉じると、この日は開店前から やり直しになります。</p>
     ${DEBUG ? '<button class="chunky" id="dbgEnd">（試し）すぐ閉店する</button><button class="chunky" id="dbgMoney">（試し）＋¥50,000・評判＋20</button>' : ''}
     <button class="big go" data-close>営業にもどる</button>
-    <button class="chunky wide" id="bgmBtn" style="margin-top:10px">曲：${ui.bgmOff ? '鳴らさない' : '鳴らす'}</button>
-    <button class="chunky wide" id="muteBtn" style="margin-top:6px">効果音：${ui.mute ? '鳴らさない' : '鳴らす'}</button>
+    <div id="pauseVol"></div>
     ${s.today && s.today.snap ? (s.today.t <= DAY.undoUntil ? '<button class="chunky wide" id="backPrep" style="margin-top:10px">開店前に もどって 準備から やり直す</button>'
       : '<p style="margin:10px 0 0;font-size:12px;font-weight:800;color:var(--ink2);text-align:center">開店前に もどれるのは 12時まで</p>') : ''}`, () => { paused = false; });
-  const gb = $('bgmBtn');
-  if (gb) onTap(gb, () => { setBgm(!!ui.bgmOff); gb.textContent = `曲：${ui.bgmOff ? '鳴らさない' : '鳴らす'}`; });
-  const mb = $('muteBtn');
-  if (mb) onTap(mb, () => { setMute(!ui.mute); mb.textContent = `効果音：${ui.mute ? '鳴らさない' : '鳴らす'}`; });
+  // 曲と効果音の 大きさ（押したら その場で 描き直す）
+  const pv = $('pauseVol');
+  if (pv) {
+    pv.innerHTML = `<div class="sec">曲の 大きさ</div>${volBar('music')}<div class="sec">効果音の 大きさ</div>${volBar('sfx')}`;
+    for (const el of pv.querySelectorAll('[data-do=vol]')) onTap(el, () => doNight('vol', el.dataset.arg, el));
+  }
   // 間違えて 開店したとき：開店前の 写しに 戻す（仕入れも 戻る・2026-11-03 オーナー）
   const bp = $('backPrep');
   if (bp) onTap(bp, () => { s = S.parseSave(s.today.snap); $('overlay').hidden = true; paused = false; fast = false; $('fastBtn').classList.remove('on'); keepAwake(false); save(); renderTop(); show(); toast('開店前に もどった'); });

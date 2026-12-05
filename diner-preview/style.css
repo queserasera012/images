@@ -636,6 +636,12 @@ small.lvl{font-size:10.5px;color:var(--ink2);margin-left:6px}
 .rupdn b.up{color:var(--mint-d)}.rupdn b.dn{color:var(--red-d)}
 .rupdn small{line-height:1.6}
 .langs{display:flex;gap:8px}.langs .chunky{flex:1}
+/* 音量の段（曲・効果音）：「切」と 右ほど 高い 5本の 棒 */
+.vol{display:flex;align-items:center;gap:10px}.vol>.chunky{flex:none;min-width:52px}
+.vol .bars{flex:1;display:flex;align-items:flex-end;gap:6px;height:44px}
+.vol .bars button{flex:1;height:100%;display:flex;align-items:flex-end;padding:0;border:0;background:none}
+.vol .bars i{display:block;width:100%;border-radius:6px;border:2.5px solid var(--line);background:var(--paper)}
+.vol .bars button.on i{background:var(--yolk)}
 /* ショップ：券の のこり・手紙（2026-11-03） */
 .product .txt small { display: block; }
 .product .txt small + small { margin-top: 4px; }
