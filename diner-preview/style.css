@@ -651,3 +651,23 @@ small.lvl{font-size:10.5px;color:var(--ink2);margin-left:6px}
 .curtain .logo svg{width:120px;height:auto}
 .curtain .logo b{font-size:28px;font-weight:900;color:#fff;letter-spacing:.02em;text-shadow:0 3px 0 rgba(42,35,80,.35)}
 @keyframes curtainIn{from{opacity:0}to{opacity:1}}
+/* 星のお願いの手紙（2026-11-20）：封筒 → 手紙 → Apple の星の窓。コックさんの カードと同じ 太い線 */
+.rl{width:100%;max-width:360px;display:flex;flex-direction:column;align-items:center;gap:22px}
+.rl-ribbon{font-family:var(--pop);font-weight:800;font-size:17px;color:#fff;background:var(--red);border:3px solid var(--line);box-shadow:0 4px 0 var(--line);border-radius:999px;padding:8px 18px;text-align:center}
+.rl-env{position:relative;width:290px;height:192px;background:var(--wall);border:3px solid var(--line);border-radius:14px;box-shadow:0 6px 0 var(--line);transform:rotate(-4deg);animation:drop .45s cubic-bezier(.3,1.5,.5,1)}
+.rl-env::before{content:"";position:absolute;left:-3px;right:-3px;top:-3px;height:114px;background:#ffe2a1;border:3px solid var(--line);border-radius:14px 14px 0 0;clip-path:polygon(0 0,100% 0,50% 100%)}
+.rl-seal{position:absolute;left:50%;top:84px;transform:translateX(-50%);width:56px;height:56px;border-radius:50%;background:var(--red);border:3px solid var(--line);display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--num);font-size:19px}
+.rl-to{position:absolute;left:20px;bottom:16px;font-family:var(--pop);font-weight:800;font-size:17px;color:var(--ink)}
+.rl-stamp{position:absolute;right:14px;bottom:12px;width:48px;height:58px;background:#fff;border:3px dashed var(--wood-d);border-radius:4px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.rl-stamp svg{width:44px;height:auto}
+.rl-btn{width:auto;padding:12px 54px;background:var(--mint);color:#fff;text-shadow:0 2px 0 var(--mint-d)}
+.rl-note{position:relative;width:100%;background:#fff;border:3px solid var(--line);border-radius:18px;box-shadow:0 6px 0 var(--line);padding:20px 20px 18px;color:var(--ink);background-image:repeating-linear-gradient(#fff 0 31px,#ffe7c2 31px 33px);background-position:0 52px;animation:drop .35s cubic-bezier(.3,1.5,.5,1)}
+.rl-note h3{margin:0 0 8px;font-family:var(--pop);font-size:20px}
+.rl-note p{margin:0;font-size:14.5px;line-height:33px}
+.rl-chef{position:absolute;right:14px;top:-46px;width:70px;height:70px;border-radius:50%;background:#fff;border:3px solid var(--line);overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+.rl-chef svg{width:62px;height:auto}
+.rl-sign{text-align:right;font-family:var(--pop);font-weight:800;font-size:15px;margin-top:4px}
+.rl-acts{display:flex;gap:12px;width:100%}
+.rl-acts .big{flex:1;font-size:17px;padding:12px 6px}
+.rl-later{background:var(--paper);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.rl-env,.rl-note{animation:none}}

@@ -48,6 +48,29 @@ function native(type, extra = {}) {
 }
 if (NATIVE) window.__dinerNativeReply = (id, result) => { const r = waiting[id]; delete waiting[id]; if (r) r(result); };
 
+// ---- 効果音（2026-12-05・レビュー「効果音や BGM がないので少し寂しい」）----
+// 音は tools/make-sfx.mjs が作る WAV。アプリでは native/feel.js が鳴らす（ほかのアプリの音楽を止めない・マナーモードで鳴らさない・振動も そちら）。
+// ウェブの試作では sfx/*.wav を そのまま鳴らす。入／切は 記録の紙と ひと休みの紙（ui.mute・セーブとは別）
+const sfxLast = {};
+const sfxWeb = {};
+function sfx(name) {
+  const now = performance.now();
+  if (now - (sfxLast[name] || 0) < 120) return; // 同じ音が 重なって うるさく ならないように
+  sfxLast[name] = now;
+  if (NATIVE) { native('feel', { name }); return; }
+  if (ui.mute) return;
+  try {
+    const a = (sfxWeb[name] ??= new Audio(`sfx/${name}.wav`));
+    const p = a.paused ? a : a.cloneNode();
+    p.volume = 0.8; p.currentTime = 0; p.play().catch(() => {});
+  } catch { /* 鳴らせなくても よい */ }
+}
+function setMute(on) {
+  ui.mute = !!on; saveUi();
+  if (NATIVE) native('volume', { sfx: ui.mute ? 0 : 1 });
+}
+if (NATIVE) native('volume', { sfx: ui.mute ? 0 : 1 });
+
 // ---- ショップ（アプリ内課金）・大売り出しの券・お願いの手紙・お知らせ（2026-11-03 オーナー決定）----
 // 広告なしパス：ストアが 持っているかを 覚えている（復元できる）。券：買った合計は アプリ（native/cloud.js）、使った数は セーブ（s.sale.used）
 const store = { noAds: !!ui.noAds, bought: Number(ui.bought) || 0, prices: {} };
@@ -67,6 +90,8 @@ function refreshStore() {
 // アプリからの知らせ：買う画面の外で 券が 届いた（買う途中で 落ちて 次の起動で 届いた など）
 if (NATIVE) window.__dinerNativeEvent = (name, data) => {
   if (name === 'tickets' && Number.isFinite(data) && data > store.bought) { store.bought = data; ui.bought = data; saveUi(); toast('大売り出しの券が 届いた'); renderTop(); }
+  // App Store の 課金の宣伝から 来た：ショップを 開く（買うかは そこで 決めてもらう）
+  if (name === 'promoted') setTimeout(() => shopSheet(), 600);
 };
 // 手紙の しるし：夕方6時で 1日が かわる（6時より前は きのうの手紙）
 function letterKeyNow(d = new Date()) {
@@ -99,6 +124,37 @@ function checkLetter() {
   const after = () => { if (NATIVE && !ui.notifyAsked) notifyPrompt(askSheet); else askSheet(); };
   overlay(`<h3>お願いの手紙</h3><div class="letterart">${MAIL_SVG}</div>
     <p>町の人から 手紙が 届いた。手紙は 毎日 夕方6時に 1通 届く。</p><button class="big go" data-close>よむ</button>`, after);
+}
+// 星のお願いの手紙（2026-11-20 オーナー）：2号店を 出したあと、黒字の 日報の あとの夜に 1回だけ（REVIEW_LETTER の 版ごと）。
+// ごほうびは 付けない。「★を つける」で Apple の星の窓（出るかは iOS が決める・1年に3回まで）。ウェブの試作は ?letter で 1回 見られる
+const REVIEW_LETTER = 'v1';
+let letterForce = new URLSearchParams(location.search).has('letter');
+function reviewLetter() {
+  if (s.phase !== 'night') return false;
+  if (!letterForce) {
+    if (!NATIVE || ui.reviewLetter === REVIEW_LETTER || ui.tut < 99) return false;
+    if (S.shopsOf(s).length < 2 || !(s.lastReport && s.lastReport.profit > 0)) return false;
+  }
+  letterForce = false;
+  ui.reviewLetter = REVIEW_LETTER; saveUi();
+  const chef = personSVG(4, 'happy', { chef: true });
+  overlay(`<div class="rl-ribbon">お店に お手紙が とどいています</div>
+    <div class="rl-env"><span class="rl-seal">DS</span><span class="rl-to">店長さんへ</span><span class="rl-stamp">${chef}</span></div>
+    <button class="big rl-btn" id="rlOpen">ひらく</button>`, null, 'rl');
+  onTap($('rlOpen'), () => {
+    sfx('tap');
+    const close = overlay(`<div class="rl-note"><span class="rl-chef">${chef}</span>
+      <h3>店長さんへ</h3>
+      <p>2号店、おめでとうございます！</p>
+      <p>新しい版でも 遊んでくれて ありがとう。</p>
+      <p>このゲームは ひとりで 作っています。</p>
+      <p>楽しんで もらえていたら、App Store の ★で 教えてください。</p>
+      <p>レビューは ぜんぶ 読んでいます。</p>
+      <div class="rl-sign">作者より</div></div>
+      <div class="rl-acts"><button class="big go" id="rlStar">★を つける</button><button class="big rl-later" data-close>また こんど</button></div>`, null, 'rl');
+    onTap($('rlStar'), () => { close(); if (NATIVE) native('review'); else toast('アプリでは ここで Apple の 星の画面が 出る'); });
+  });
+  return true;
 }
 function notifyPrompt(then) {
   const close = overlay(`<h3>手紙の お知らせ</h3><p>手紙が 届く 夕方6時に、1日1回 お知らせを 出せます。7日 開かない日が 続いたら、週に1回に へらします。あとから 記録の紙で 変えられます。</p>
@@ -294,7 +350,7 @@ function renderService() {
   $('kitchen').dataset.rows = n <= 4 ? 1 : 2;
   sync($('kitchen'), stations, (st) => st.id, (st) => {
     const e = h('button', `station ${st.type}`);
-    onTap(e, () => act(S.tapStation(s, st.id), e));
+    onTap(e, () => { const r = S.tapStation(s, st.id); if (r.ok) sfx('tap'); act(r, e); });
     return e;
   }, (el, st) => {
     const jobId = today.slots[st.id];
@@ -375,10 +431,10 @@ function renderFx() {
   for (const ev of s.today.events) {
     if (ev.id <= lastEv) continue;
     lastEv = ev.id;
-    if (ev.type === 'pay') float(`+${yen(ev.amount)}`, ev.seat);
-    else if (ev.type === 'leave') float(LEAVE_SAY[ev.reason], ev.reason === 'queue' ? null : ev.seat, 'say');
-    else if (ev.type === 'order' && ev.usual) float('いつもの！', ev.seat, 'say');
-    else if (ev.type === 'serve' && ev.fast) float('はやい！', ev.seat, 'say');
+    if (ev.type === 'pay') { float(`+${yen(ev.amount)}`, ev.seat); sfx('pay'); }
+    else if (ev.type === 'leave') { float(LEAVE_SAY[ev.reason], ev.reason === 'queue' ? null : ev.seat, 'say'); sfx('leave'); }
+    else if (ev.type === 'order') { if (ev.usual) float('いつもの！', ev.seat, 'say'); if (!fast) sfx('order'); }
+    else if (ev.type === 'serve') { if (ev.fast) float('はやい！', ev.seat, 'say'); sfx('serve'); }
     else if (ev.type === 'full') float('いっぱいだ…', null, 'say');
   }
 }
@@ -467,7 +523,7 @@ function renderReport() {
   $('report').innerHTML = reportPaper(r, { live: true });
   wireBranchRows($('report'));
   countUp($('profitNum'), r.profit + (r.adBonus || 0));
-  if (NATIVE && r.profit > 0 && !r.felt) { r.felt = true; native('feel', { name: 'coin' }); }
+  if (r.profit > 0 && !r.felt) { r.felt = true; sfx('coin'); }
   const ad = $('adProfit');
   if (ad) onTap(ad, () => showAd(() => { S.watchAd(s, 'profit'); save(); renderReport(); }));
   onTap($('toNight'), () => { S.toNight(s); save(); show(); });
@@ -889,6 +945,7 @@ const PANELS = {
       bottom: `<button class="chunky wide" data-do="records">記録を みる（日報・あゆみ）</button>`,
       records: `<h3>記録</h3>${reports || chips ? `<div class="sec">これまでの日報 <small>（タップで ひらく）</small></div>${chips}<div class="days">${reports || '<p class="asknote">まだ 日報が ない（アルバイトだけで 回した日は 休みの日を 除いて ここに 入る）</p>'}</div>` : ''}
       <div class="sec">あゆみ</div><ol class="ayumi">${log}</ol>
+      <div class="sec">効果音</div><div class="langs"><button class="chunky ${ui.mute ? '' : 'yel'}" data-do="mute" data-arg="0">鳴らす</button><button class="chunky ${ui.mute ? 'yel' : ''}" data-do="mute" data-arg="1">鳴らさない</button></div>
       <div class="sec">ことば <small>Language</small></div><div class="langs">${LANGS.map((l) => `<button class="chunky ${getLang() === l.id ? 'yel' : ''}" data-do="lang" data-arg="${l.id}">${l.label}</button>`).join('')}</div>
       ${NATIVE ? `<div class="sec">手紙の お知らせ</div><div class="langs"><button class="chunky ${ui.notify ? 'yel' : ''}" data-do="notify" data-arg="1">出す</button><button class="chunky ${ui.notify ? '' : 'yel'}" data-do="notify" data-arg="0">出さない</button></div>` : ''}
       <div class="sec">やり直す</div><button class="chunky wide" data-do="reset">はじめから やり直す</button>
@@ -1087,7 +1144,6 @@ function doNight(what, arg, el) {
         ui.pick = []; ui.townSel = null;
         const h = r.home;
         const line = h.open ? `${GENRES[h.genre].no}号店は ${h.crew.length > 3 ? `${h.crew.slice(0, 2).map((n) => `${n}さん`).join('・')}ほか ${h.crew.length}人` : h.crew.map((n) => `${n}さん`).join('・')}で 回る` : `${GENRES[h.genre].no}号店は 仕込み係と ホール係を 呼ばないと 休みになる（店の札の「バイトを呼ぶ」から）`;
-        if (NATIVE && !ui.reviewAsked && S.shopsOf(s).length === 2) { ui.reviewAsked = true; saveUi(); setTimeout(() => native('review'), 3000); } // 評価のお願い：2号店を 出した夜に 1回（Apple の窓だけ）
         celebrate(`${r.name}を 出した！\n<small class="cel-sub">あしたは ${GENRES[S.genreOf(s)].no}号店に立つ。<br>${line}</small>`);
       }
       break;
@@ -1105,6 +1161,7 @@ function doNight(what, arg, el) {
       break;
     }
     case 'ad': showAd(() => { S.watchAd(s, arg); save(); renderNight(); renderTop(); }, arg); return;
+    case 'mute': setMute(arg === '1'); if (!ui.mute) sfx('serve'); doNight('records'); return;
     case 'lang': setLang(arg); scheduleNotify(); doNight('records'); return;
     case 'notify':
       if (arg === '1') native('notify-ask').then((r) => { ui.notify = !!(r && r.granted); ui.notifyAsked = true; saveUi(); scheduleNotify(); if (!ui.notify) toast('iPhone の 設定で お知らせを 許可してください'); doNight('records'); });
@@ -1116,7 +1173,7 @@ function doNight(what, arg, el) {
       onTap($('resetYes'), () => {
         // 使った 券の数は 持ちこす（やり直して 券が もどらないように）。言葉・購入の写しも 残す
         const fresh = S.createState(); fresh.sale = { used: s.sale.used, day: 0 };
-        try { localStorage.setItem(SAVE_KEY, S.serialize(fresh)); localStorage.setItem(UI_KEY, JSON.stringify({ hint: 0, noAds: ui.noAds, bought: ui.bought, notify: ui.notify, notifyAsked: ui.notifyAsked, reviewAsked: ui.reviewAsked })); } catch { /* */ }
+        try { localStorage.setItem(SAVE_KEY, S.serialize(fresh)); localStorage.setItem(UI_KEY, JSON.stringify({ hint: 0, noAds: ui.noAds, bought: ui.bought, notify: ui.notify, notifyAsked: ui.notifyAsked, reviewAsked: ui.reviewAsked, reviewLetter: ui.reviewLetter })); } catch { /* */ }
         // アプリの中では location.reload() が 効かない（WebView に HTML を じかに渡しているため）。
         // その場で 1日目に 入れかえ、起動の画面と同じ 幕を はさむ（2026-11-03 オーナー「何も画面遷移しないのは NG」）
         restartFresh(fresh);
@@ -1168,7 +1225,7 @@ function faceScene() {
     <button class="big go" data-close>あしたの 準備へ</button></div>`, () => { S.faceSeen(s); save(); renderNight(); }, 'sheet bare');
 }
 function celebrate(text) {
-  if (NATIVE) native('feel', { name: 'build' });
+  sfx('build');
   overlay(`<div class="celebrate">${text.replace('\n', '<br>')}</div><button class="big go" data-close>やったね</button>`);
   const colors = ['#ff4f5e', '#ffd23f', '#2fd39e', '#5ccdf2', '#6b4eff'];
   for (let i = 0; i < 40; i++) {
@@ -1253,8 +1310,11 @@ onTap($('pauseBtn'), () => {
   overlay(`<h3>ひと休み</h3><p>営業の途中で閉じると、この日は開店前から やり直しになります。</p>
     ${DEBUG ? '<button class="chunky" id="dbgEnd">（試し）すぐ閉店する</button><button class="chunky" id="dbgMoney">（試し）＋¥50,000・評判＋20</button>' : ''}
     <button class="big go" data-close>営業にもどる</button>
+    <button class="chunky wide" id="muteBtn" style="margin-top:10px">効果音：${ui.mute ? '鳴らさない' : '鳴らす'}</button>
     ${s.today && s.today.snap ? (s.today.t <= DAY.undoUntil ? '<button class="chunky wide" id="backPrep" style="margin-top:10px">開店前に もどって 準備から やり直す</button>'
       : '<p style="margin:10px 0 0;font-size:12px;font-weight:800;color:var(--ink2);text-align:center">開店前に もどれるのは 12時まで</p>') : ''}`, () => { paused = false; });
+  const mb = $('muteBtn');
+  if (mb) onTap(mb, () => { setMute(!ui.mute); mb.textContent = `効果音：${ui.mute ? '鳴らさない' : '鳴らす'}`; });
   // 間違えて 開店したとき：開店前の 写しに 戻す（仕入れも 戻る・2026-11-03 オーナー）
   const bp = $('backPrep');
   if (bp) onTap(bp, () => { s = S.parseSave(s.today.snap); $('overlay').hidden = true; paused = false; fast = false; $('fastBtn').classList.remove('on'); keepAwake(false); save(); renderTop(); show(); toast('開店前に もどった'); });
@@ -1271,6 +1331,7 @@ onTap($('openBtn'), () => {
   if (!on.length) { toast('メニューを1つは出そう'); return; }
   S.startDay(s);
   lastEv = 0;
+  sfx('open');
   show();
 });
 
@@ -1400,7 +1461,7 @@ function show() {
   if (s.phase !== 'night') { tab = null; $('psheet').hidden = true; }
   for (const id of ['queue', 'seats', 'tickets', 'kitchen', 'pass']) { const b = $(id); b.innerHTML = ''; b._map = null; }
   if (s.phase === 'report') renderReport();
-  if (s.phase === 'night') { renderNight(); if (s.faceDay && !s.faceSeen) faceScene(); else { rivalScenes(); if ($('overlay').hidden) checkLetter(); } }
+  if (s.phase === 'night') { renderNight(); if (s.faceDay && !s.faceSeen) faceScene(); else { rivalScenes(); if ($('overlay').hidden && !reviewLetter()) checkLetter(); } }
   if (s.phase === 'service') renderService();
   renderTop();
 }
