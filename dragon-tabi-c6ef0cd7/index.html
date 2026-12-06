@@ -85,7 +85,8 @@ button small{display:block;font-size:13px}
 
 <!-- ちず -->
 <section id="map" class="scr">
- <h1 style="font-size:30px">ぼうけんの ちず</h1>
+ <button id="topBtn" style="position:absolute;left:10px;top:10px;min-height:44px;font-size:14px;padding:6px 10px;z-index:2">トップへ</button>
+ <h1 style="font-size:30px;padding-left:70px">ぼうけんの ちず</h1>
  <p class="sub" id="mapInfo"></p>
  <div class="stage" id="mapWrap" style="overflow-y:auto;min-height:0"><svg id="mapSvg" style="position:static;height:auto;display:block" viewBox="0 0 400 2100" preserveAspectRatio="xMidYMid meet"></svg></div>
  <div class="btns" style="grid-template-columns:1fr 1fr 2fr"><button id="zkBtn">ずかん<small id="zkCnt"></small></button><button id="shopBtn" style="background:#ffd23f">おみせ<small id="shopG"></small></button><button class="big" id="go"></button></div>
@@ -364,6 +365,7 @@ $("shopBtn").onclick=()=>{beep(600);shop()};$("shopBack").onclick=()=>{show("map
 $("zkBtn").onclick=()=>{beep(600);zukan()};$("zkBack").onclick=()=>{show("map");drawMap()};
 function drawDiff(){$("diffs").innerHTML=DIFF.map((d,k)=>`<button data-k="${k}" class="${(save.diff??2)===k?"dsel":""}" style="font-size:14px;min-height:48px;padding:8px 2px">${d.n}<small>${k===0?"てき よわい":`てき ${d.cnt}ひき`}</small></button>`).join("");$("diffs").querySelectorAll("button").forEach(b=>b.onclick=()=>{save.diff=+b.dataset.k;store();drawDiff();beep(500)})}
 drawDiff();
+$("topBtn").onclick=()=>{beep(500);refreshTitle();drawDiff();show("title")};
 $("start").onclick=()=>{beep(660);show("map");drawMap()};
 $("reset").onclick=()=>msg("はじめから？","レベルと すすんだ ところが もどるよ。","はじめから やる",()=>{save={lv:1,exp:0,cleared:0,dv:2,diff:save.diff??2};store();refreshTitle();drawDiff();beep(330)});
 $("go").onclick=()=>startBattle(Math.min(save.cleared,PLACES.length-1));
