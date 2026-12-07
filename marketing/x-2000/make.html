@@ -1,0 +1,110 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=block" rel="stylesheet">
+<style>@font-face{font-family:"Zen Maru Gothic";font-weight:700;src:url(_fonts/zmg700.ttf)}@font-face{font-family:"Zen Maru Gothic";font-weight:900;src:url(_fonts/zmg900.ttf)}</style>
+<style>
+*{margin:0;box-sizing:border-box}body{font-family:"Zen Maru Gothic";overflow:hidden}
+.c{position:relative;overflow:hidden}.a{position:absolute}.t{z-index:20}
+.num{font-weight:900;color:#FFFDF6;line-height:.9;letter-spacing:-.02em;paint-order:stroke fill}
+.lab{display:inline-block;white-space:nowrap;background:#1F2A44;color:#FFD23F;font-weight:900;border-radius:99px}
+.thx{display:inline-block;white-space:nowrap;background:#FFFDF6;color:#1F2A44;font-weight:900;border-radius:99px;border:5px solid #1F2A44;box-shadow:0 7px 0 #1F2A44}
+.icons{display:flex;flex-wrap:wrap;justify-content:center}.icons img{border-radius:22%;border:3px solid #fff;box-shadow:0 4px 0 rgba(31,42,68,.35)}
+.name{font-weight:900;color:#1F2A44;white-space:nowrap}
+.blk{position:absolute;border:5px solid #1F2A44;border-radius:12px;box-shadow:inset 0 -7px 0 rgba(31,42,68,.15)}
+</style></head><body><div class="c" id="c"></div>
+<script>
+// X フォロワー 2000人：くす玉が割れて、20このブロックの表彰台で セラが 王冠
+const q=new URLSearchParams(location.search),P=q.get('p')=='1',N=q.get('n')||'2000';
+const W=P?1080:1600,H=P?1350:900,c=document.getElementById('c');c.style.width=W+'px';c.style.height=H+'px';
+const add=h=>c.insertAdjacentHTML('beforeend',h);
+const S='-webkit-text-stroke',cols=['#FF6B6B','#FFD23F','#3DDC97','#4FB8E8'];
+const ic=['manabi','karakuri','tiny','bounce','aruquest','diner','kanji','sansu3','basket','kirigami','gokaku-reversi','gokaku-gomoku','gokaku-shogi','gokaku-chess'];
+const icons=(sz,gap)=>`<div class="icons" style="gap:${gap}px">${ic.map(n=>`<img src="${n}-icon.png" width="${sz}" height="${sz}">`).join('')}</div>`;
+let r=7;const R=()=>(r=(r*9301+49297)%233280)/233280;
+
+// 場面の原点（横は左の 0〜640。縦長では 下へ）
+const CX=P?W/2:320,CY=P?1000:500; // 光の中心＝セラの うしろ
+
+// 背景：赤から だいだいへ。光の すじ
+c.style.background=`radial-gradient(circle at ${CX}px ${CY}px,#FFE7A0 0,#FFB35C 22%,#FF7F55 55%,#E8505B 100%)`;
+{let rays='';const n=28;for(let i=0;i<n;i++){const a0=i/n*Math.PI*2,a1=(i+.5)/n*Math.PI*2,L=2400;
+ rays+=`<path d="M${CX} ${CY} L${CX+Math.cos(a0)*L} ${CY+Math.sin(a0)*L} L${CX+Math.cos(a1)*L} ${CY+Math.sin(a1)*L}Z"/>`;}
+ add(`<svg class="a" style="left:0;top:0" width="${W}" height="${H}"><g fill="#FFF3C4" opacity=".22">${rays}</g></svg>`);}
+
+// 万国旗（ガーランド）：上に2本
+const garland=(x0,y0,x1,y1,sag,n,z)=>{let s='';for(let i=0;i<n;i++){const t=(i+.5)/n,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t+Math.sin(Math.PI*t)*sag,col=cols[i%4];
+ s+=`<path d="M${x-22} ${y-4} L${x+22} ${y-4} L${x} ${y+40}Z" fill="${col}" stroke="#1F2A44" stroke-width="4" stroke-linejoin="round"/>`;}
+ add(`<svg class="a" style="left:0;top:0;z-index:${z}" width="${W}" height="${H}"><path d="M${x0} ${y0} Q${(x0+x1)/2} ${(y0+y1)/2+sag*2} ${x1} ${y1}" fill="none" stroke="#1F2A44" stroke-width="4"/>${s}</svg>`);};
+if(P){garland(-20,20,W+20,10,60,16,3);}
+else{garland(-20,14,700,30,70,12,3);garland(1560,-10,W+40,30,10,2,3);}
+
+// くす玉：まん中で ふたつに われて、たれ幕「祝」
+const kx=P?W/2:330,ky=P?6:8,ks=P?.85:1;
+add(`<svg class="a" style="left:${kx-200*ks}px;top:${ky}px;z-index:6" width="${400*ks}" height="${300*ks}" viewBox="0 0 400 300">
+ <line x1="200" y1="0" x2="200" y2="40" stroke="#1F2A44" stroke-width="6"/>
+ <path d="M150 120 C138 170 166 200 146 262" fill="none" stroke="#FF6B6B" stroke-width="10" stroke-linecap="round"/>
+ <path d="M252 120 C266 170 236 205 256 270" fill="none" stroke="#3DDC97" stroke-width="10" stroke-linecap="round"/>
+ <path d="M112 110 C92 160 124 196 100 240" fill="none" stroke="#4FB8E8" stroke-width="9" stroke-linecap="round"/>
+ <path d="M290 110 C312 150 284 186 306 232" fill="none" stroke="#FFFDF6" stroke-width="9" stroke-linecap="round"/>
+ <g transform="rotate(38 200 40)"><path d="M200 40 A70 70 0 0 0 200 180Z" fill="#FFD23F" stroke="#1F2A44" stroke-width="8" stroke-linejoin="round"/><ellipse cx="168" cy="82" rx="9" ry="14" fill="#FFF6CC"/></g>
+ <g transform="rotate(-38 200 40)"><path d="M200 40 A70 70 0 0 1 200 180Z" fill="#FFD23F" stroke="#1F2A44" stroke-width="8" stroke-linejoin="round"/></g>
+ <rect x="166" y="46" width="68" height="160" rx="6" fill="#FFFDF6" stroke="#1F2A44" stroke-width="7"/>
+ <text x="200" y="112" text-anchor="middle" font-family="Zen Maru Gothic" font-weight="900" font-size="54" fill="#E8505B">祝</text>
+ <text x="200" y="146" text-anchor="middle" font-family="Zen Maru Gothic" font-weight="900" font-size="24" fill="#1F2A44">${N}</text>
+ <text x="200" y="182" text-anchor="middle" font-family="Zen Maru Gothic" font-weight="900" font-size="30" fill="#1F2A44">人</text>
+</svg>`);
+const safe=(x,y)=>P?(y>200&&y<790)||y>1150:x>640; // 文字に 紙ふぶきを かぶせない
+// 紙ふぶき（全体に）
+for(let i=0;i<120;i++){const x=R()*W,y=R()*H,w=8+R()*12,h=14+R()*14,col=cols[i%4],rot=R()*360,z=(R()<.18&&!safe(x,y))?25:4;
+ if(i%5==0)add(`<div class="a" style="left:${x}px;top:${y}px;width:${w}px;height:${w}px;border-radius:50%;background:${col};border:2px solid #1F2A44;z-index:${z}"></div>`);
+ else add(`<div class="a" style="left:${x}px;top:${y}px;width:${w}px;height:${h*.55}px;background:${col};border:2px solid #1F2A44;border-radius:2px;transform:rotate(${rot}deg);z-index:${z}"></div>`);}
+// くるくる テープ
+const curl=(x,y,col,rot,s=1)=>add(`<svg class="a" style="left:${x}px;top:${y}px;transform:rotate(${rot}deg) scale(${s});z-index:5" width="120" height="60" viewBox="0 0 120 60"><path d="M5 30 C20 0 30 60 45 30 C60 0 70 60 85 30 C100 0 110 60 118 30" fill="none" stroke="#1F2A44" stroke-width="11" stroke-linecap="round"/><path d="M5 30 C20 0 30 60 45 30 C60 0 70 60 85 30 C100 0 110 60 118 30" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round"/></svg>`);
+const curls=P?[[70,130,'#3DDC97',30],[860,120,'#4FB8E8',-20],[200,1000,'#FFD23F',-40],[780,980,'#FFFDF6',25]]
+ :[[40,300,'#3DDC97',30],[560,180,'#4FB8E8',-20],[1480,170,'#FFFDF6',40],[620,520,'#FFD23F',-50],[700,40,'#3DDC97',15],[1500,560,'#4FB8E8',-30]];
+curls.forEach(a=>curl(...a));
+
+// ふうせん
+const balloon=(x,y,col,s=1,rot=0)=>add(`<svg class="a" style="left:${x}px;top:${y}px;transform:rotate(${rot}deg);z-index:8" width="${90*s}" height="${190*s}" viewBox="0 0 90 190"><path d="M45 104 C40 130 52 150 44 188" fill="none" stroke="#1F2A44" stroke-width="3"/><path d="M45 6 C75 6 86 30 86 50 C86 80 64 100 45 104 C26 100 4 80 4 50 C4 30 15 6 45 6Z" fill="${col}" stroke="#1F2A44" stroke-width="6"/><path d="M38 100 L52 100 L48 110 L42 110Z" fill="${col}" stroke="#1F2A44" stroke-width="4" stroke-linejoin="round"/><ellipse cx="28" cy="34" rx="8" ry="13" fill="#fff" opacity=".7" transform="rotate(20 28 34)"/></svg>`);
+if(P){balloon(30,760,'#4FB8E8',1,-8);balloon(120,820,'#FFD23F',.85,6);balloon(960,760,'#3DDC97',1,8);balloon(880,830,'#FF6B6B',.85,-6);balloon(40,240,'#FF6B6B',.8,-10);balloon(980,250,'#4FB8E8',.8,10);}
+else{balloon(20,330,'#4FB8E8',1.05,-8);balloon(105,390,'#FFD23F',.9,6);balloon(520,330,'#3DDC97',1,8);balloon(590,400,'#FF6B6B',.85,-4);}
+
+// 舞台＋20このブロックの表彰台（下から 6-5-4-3-2）
+const gy=P?1175:770,ox=P?CX-320:0;
+add(`<div class="a" style="left:${ox-260}px;top:${gy}px;width:${P?1600:930}px;height:${P?700:200}px;background:#B0563A;border-top:7px solid #1F2A44;z-index:9"></div>`);
+add(`<div class="a" style="left:${ox-260}px;top:${gy+7}px;width:${P?1600:930}px;height:22px;background:#D9784F;z-index:9"></div>`);
+if(!P)add(`<div class="a" style="left:640px;top:${gy}px;width:7px;height:200px;background:#1F2A44;z-index:9"></div>`);
+const bs=P?44:58,rows=[6,5,4,3,2];let k=0;
+rows.forEach((n,ri)=>{const y=gy-(ri+1)*bs,x0=CX-n*bs/2;for(let i=0;i<n;i++){add(`<div class="blk" style="left:${x0+i*bs}px;top:${y}px;width:${bs}px;height:${bs}px;background:${cols[(k+ri)%4]};z-index:10"></div>`);k++;}});
+// 表彰台の 札
+const topY=gy-5*bs;
+add(`<div class="a" style="left:${CX-58}px;top:${gy-2.5*bs-24}px;z-index:11;background:#FFFDF6;border:5px solid #1F2A44;border-radius:12px;font-weight:900;font-size:30px;color:#1F2A44;padding:0 12px;line-height:42px">${N}</div>`);
+// セラ（王冠）
+const sh=P?150:190,cs=P?.8:1;
+add(`<img class="a" src="sera.svg" style="left:${CX-sh*540/690/2-8}px;top:${topY-sh+8}px;height:${sh}px;z-index:12">`);
+add(`<svg class="a" style="left:${CX-58}px;top:${topY-sh-28}px;z-index:13;transform:rotate(-6deg) scale(${cs});transform-origin:58px 80px" width="116" height="80" viewBox="0 0 116 80"><path d="M10 70 L6 18 L34 42 L58 6 L82 42 L110 18 L106 70Z" fill="#FFD23F" stroke="#1F2A44" stroke-width="7" stroke-linejoin="round"/><circle cx="58" cy="50" r="8" fill="#FF6B6B" stroke="#1F2A44" stroke-width="4"/><circle cx="30" cy="56" r="6" fill="#3DDC97" stroke="#1F2A44" stroke-width="3"/><circle cx="86" cy="56" r="6" fill="#4FB8E8" stroke="#1F2A44" stroke-width="3"/></svg>`);
+// ちいさい セラ（クラッカー）
+const smx=CX+3*bs+8,smh=P?92:110;
+add(`<img class="a" src="small.svg" style="left:${smx}px;top:${gy-smh+4}px;height:${smh}px;z-index:12">`);
+add(`<svg class="a" style="left:${smx+smh*.6}px;top:${gy-smh-50}px;z-index:13" width="110" height="110" viewBox="0 0 110 110"><path d="M10 100 L40 40 L70 70Z" fill="#FF6B6B" stroke="#1F2A44" stroke-width="6" stroke-linejoin="round"/><path d="M26 70 L50 82" stroke="#FFD23F" stroke-width="7"/><path d="M55 55 L80 18 M60 60 L100 40 M50 48 L58 6" stroke="#1F2A44" stroke-width="5" stroke-linecap="round"/><circle cx="84" cy="14" r="7" fill="#3DDC97" stroke="#1F2A44" stroke-width="3"/><circle cx="104" cy="38" r="7" fill="#FFD23F" stroke="#1F2A44" stroke-width="3"/><circle cx="60" cy="4" r="6" fill="#4FB8E8" stroke="#1F2A44" stroke-width="3"/></svg>`);
+// もう1人：左で 旗をふる
+const fx=CX-3*bs-110;
+add(`<img class="a" src="small.svg" style="left:${fx}px;top:${gy-smh+4}px;height:${smh}px;z-index:12;transform:scaleX(-1)">`);
+add(`<svg class="a" style="left:${fx-34}px;top:${gy-smh-70}px;z-index:11" width="90" height="120" viewBox="0 0 90 120"><line x1="70" y1="10" x2="70" y2="118" stroke="#1F2A44" stroke-width="6" stroke-linecap="round"/><path d="M68 12 L10 26 L68 46Z" fill="#3DDC97" stroke="#1F2A44" stroke-width="5" stroke-linejoin="round"/></svg>`);
+
+// 客席：みんな（フォロワー）が 手をあげて
+const fr=(x,y,h,col)=>`<svg class="a" style="left:${x}px;top:${y}px;z-index:15" width="${h*.8}" height="${h}" viewBox="0 0 80 100"><path d="M14 46 L0 16 M66 46 L80 16" stroke="#1F2A44" stroke-width="7" stroke-linecap="round"/><path d="M10 60 C10 25 25 12 40 12 C55 12 70 25 70 60 C70 85 58 95 40 95 C22 95 10 85 10 60Z" fill="${col}" stroke="#1F2A44" stroke-width="6"/><circle cx="30" cy="52" r="5" fill="#1F2A44"/><circle cx="50" cy="52" r="5" fill="#1F2A44"/><path d="M31 64 Q40 76 49 64" fill="#1F2A44" stroke="#1F2A44" stroke-width="3" stroke-linejoin="round"/></svg>`;
+const FC=['#FFFDF6','#FFE9A8','#FFD6DE','#D6F5E6','#D9ECFF','#EBDDFF'];
+if(P){for(let row=0;row<4;row++)for(let i=0;i<10;i++){const h=78+row*6;add(fr(-10+i*112+(row%2)*50+R()*20,gy+60+row*120+R()*14,h,FC[(i+row*2)%6]));}}
+else{for(let row=0;row<2;row++)for(let i=0;i<9;i++){const h=72+row*10;add(fr(-16+i*76+(row%2)*36+R()*12,gy+26+row*54+R()*10,h,FC[(i+row*3)%6]));}}
+
+// 文字
+const textBlock=(left,top,w,fs)=>add(`<div class="a t" style="left:${left}px;width:${w}px;top:${top}px;display:flex;flex-direction:column;align-items:center">
+  <span class="lab" style="font-size:44px;padding:10px 34px">X フォロワー</span>
+  <div style="display:flex;align-items:flex-end;margin-top:6px"><span class="num" style="font-size:${fs}px;${S}:15px #1F2A44;text-shadow:0 14px 0 #1F2A44">${N}</span><span class="num" style="font-size:${fs*.37}px;${S}:10px #1F2A44;text-shadow:0 9px 0 #1F2A44;margin:0 0 ${fs*.09}px 14px">人</span></div>
+  <span class="num" style="font-size:80px;${S}:10px #1F2A44;text-shadow:0 8px 0 #1F2A44;color:#FFD23F;margin-top:8px">とっぱ！</span>
+  <span class="thx" style="font-size:${P?50:52}px;padding:16px 46px;margin-top:${P?26:30}px">いつも ありがとうございます！</span></div>`);
+if(P){textBlock(0,226,W,230);
+ add(`<div class="a t" style="left:40px;right:40px;top:${H-178}px;display:flex;flex-direction:column;align-items:center;gap:14px;z-index:30"><div style="background:#FFFDF6;border:4px solid #1F2A44;border-radius:28px;padding:14px 18px 12px;display:flex;flex-direction:column;align-items:center;gap:10px">${icons(52,8)}<div class="name" style="font-size:28px">ケセラセラ｜パパが作るゲームとアプリ</div></div></div>`);}
+else{textBlock(660,80,900,300);
+ add(`<div class="a t" style="left:660px;width:900px;top:${700}px;display:flex;flex-direction:column;align-items:center;gap:12px"><div style="background:#FFFDF6;border:4px solid #1F2A44;border-radius:28px;padding:14px 22px 12px;display:flex;flex-direction:column;align-items:center;gap:10px">${icons(50,8)}<div class="name" style="font-size:28px">ケセラセラ｜パパが作るゲームとアプリ</div></div></div>`);}
+</script></body></html>

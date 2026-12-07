@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=block" rel="stylesheet">
+<style>@font-face{font-family:"Zen Maru Gothic";font-weight:700;src:url(_fonts/zmg700.ttf)}@font-face{font-family:"Zen Maru Gothic";font-weight:900;src:url(_fonts/zmg900.ttf)}</style>
+<style>
+*{margin:0;box-sizing:border-box}body{font-family:"Zen Maru Gothic";overflow:hidden}
+.c{position:relative;overflow:hidden}.a{position:absolute}.t{z-index:20}
+.num{font-weight:900;color:#FFFDF6;line-height:.9;letter-spacing:-.02em;paint-order:stroke fill}
+.lab{display:inline-block;white-space:nowrap;background:#1F2A44;color:#FFD23F;font-weight:900;border-radius:99px}
+.thx{display:inline-block;white-space:nowrap;background:#FFFDF6;color:#1F2A44;font-weight:900;border-radius:99px;border:5px solid #1F2A44;box-shadow:0 7px 0 #1F2A44}
+.icons{display:flex;flex-wrap:wrap;justify-content:center}.icons img{border-radius:22%;border:3px solid #fff;box-shadow:0 4px 0 rgba(31,42,68,.35)}
+.name{font-weight:900;color:#1F2A44;white-space:nowrap}
+.blk{position:absolute;border:5px solid #1F2A44;border-radius:12px;box-shadow:inset 0 -7px 0 rgba(31,42,68,.15)}
+</style></head><body><div class="c" id="c"></div>
+<script>
+// X フォロワー 2222人：「2」の形の スワンボート4そう（ゾロ目）
+const q=new URLSearchParams(location.search),P=q.get('p')=='1',N='2222';
+const W=P?1080:1600,H=P?1350:900,c=document.getElementById('c');c.style.width=W+'px';c.style.height=H+'px';
+const add=h=>c.insertAdjacentHTML('beforeend',h);
+const S='-webkit-text-stroke',cols=['#FF6B6B','#FFD23F','#3DDC97','#4FB8E8'];
+const ic=['manabi','karakuri','tiny','bounce','aruquest','diner','kanji','sansu3','basket','kirigami','gokaku-reversi','gokaku-gomoku','gokaku-shogi','gokaku-chess'];
+const icons=(sz,gap)=>`<div class="icons" style="gap:${gap}px">${ic.map(n=>`<img src="${n}-icon.png" width="${sz}" height="${sz}">`).join('')}</div>`;
+let r=11;const R=()=>(r=(r*9301+49297)%233280)/233280;
+const wy=P?830:560; // 水面
+c.style.background=`linear-gradient(#B9A4F2 0%,#E3C2F0 ${P?30:40}%,#FFDCCB ${P?62:wy/H*100}%,#FFDCCB ${wy/H*100}%)`;
+// おひさま・雲
+add(`<div class="a" style="left:${P?120:380}px;top:${P?60:wy-150}px;width:150px;height:150px;border-radius:50%;background:#FFE9A8;border:6px solid #1F2A44;box-shadow:0 0 0 22px rgba(255,241,190,.35),0 0 0 48px rgba(255,241,190,.18)"></div>`);
+const cloud=(x,y,s)=>add(`<svg class="a" style="left:${x}px;top:${y}px" width="${200*s}" height="${80*s}" viewBox="0 0 200 80"><path d="M20 70 Q4 70 6 54 Q8 38 28 40 Q30 14 60 16 Q76 0 102 10 Q124 -2 140 22 Q168 16 172 40 Q196 40 194 58 Q192 70 176 70Z" fill="#FFF8F4" stroke="#1F2A44" stroke-width="6"/></svg>`);
+if(P){cloud(760,150,1);cloud(40,300,.7);}else{cloud(60,60,1);cloud(540,40,.7);cloud(1420,60,.7);}
+// 遠くの山と木
+add(`<svg class="a" style="left:0;top:${wy-110}px" width="${W}" height="112" viewBox="0 0 ${W} 112" preserveAspectRatio="none"><path d="M0 112 L0 60 Q${W*.12} 10 ${W*.25} 50 Q${W*.38} 0 ${W*.52} 46 Q${W*.66} 14 ${W*.8} 52 Q${W*.9} 24 ${W} 44 L${W} 112Z" fill="#9C86D8" stroke="#1F2A44" stroke-width="5"/></svg>`);
+// 水
+add(`<div class="a" style="left:0;top:${wy}px;width:${W}px;height:${H-wy}px;background:linear-gradient(#7FD0EE,#4FB8E8 60%,#3A9FD0);border-top:6px solid #1F2A44"></div>`);
+for(let i=0;i<(P?26:36);i++){const x=R()*W,y=wy+20+R()*(H-wy-20),w=30+R()*60;add(`<div class="a" style="left:${x}px;top:${y}px;width:${w}px;height:6px;border-radius:6px;background:#fff;opacity:.55"></div>`);}
+// 「2」の スワンボート
+const swan=(x,y,s,col,who)=>{
+ const body=`<svg class="a" style="left:${x}px;top:${y}px;z-index:${Math.round(y)}" width="${220*s}" height="${230*s}" viewBox="0 0 220 230">
+  <path d="M10 178 Q110 214 210 178 L200 150 L20 150Z" fill="${col}" stroke="#1F2A44" stroke-width="8" stroke-linejoin="round"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M52 66 C52 18 156 14 156 72 C156 112 92 120 56 158 L182 158" stroke="#1F2A44" stroke-width="50"/>
+  <path d="M52 66 C52 18 156 14 156 72 C156 112 92 120 56 158 L182 158" stroke="#FFFDF6" stroke-width="34"/></g>
+  <path d="M38 70 L14 92 L48 86Z" fill="#FF9E4A" stroke="#1F2A44" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="58" cy="58" r="7" fill="#1F2A44"/><ellipse cx="72" cy="76" rx="10" ry="6" fill="#FF9AA8"/>
+  <path d="M128 140 Q160 120 196 132 Q186 150 150 152Z" fill="#FFFDF6" stroke="#1F2A44" stroke-width="6" stroke-linejoin="round"/>
+ </svg>`;
+ add(body);
+ add(`<div class="a" style="left:${x-10*s}px;top:${y+196*s}px;width:${240*s}px;height:${18*s}px;border-radius:50%;background:#2E8FBF;opacity:.45;z-index:${Math.round(y)-1}"></div>`);
+ if(who)add(who(x+148*s,y+160*s,s,Math.round(y)+1));
+};
+const fr=(x,y,h,col,z)=>`<svg class="a" style="left:${x}px;top:${y}px;z-index:${z}" width="${h*.8}" height="${h}" viewBox="0 0 80 100"><path d="M14 46 L0 16 M66 46 L80 16" stroke="#1F2A44" stroke-width="7" stroke-linecap="round"/><path d="M10 60 C10 25 25 12 40 12 C55 12 70 25 70 60 C70 85 58 95 40 95 C22 95 10 85 10 60Z" fill="${col}" stroke="#1F2A44" stroke-width="6"/><circle cx="30" cy="52" r="5" fill="#1F2A44"/><circle cx="50" cy="52" r="5" fill="#1F2A44"/><path d="M31 64 Q40 76 49 64" fill="#1F2A44" stroke="#1F2A44" stroke-width="3" stroke-linejoin="round"/></svg>`;
+const sera=(h)=>(cx,by,s,z)=>`<img class="a" src="sera.svg" style="left:${cx-h*s*.39}px;top:${by-h*s*.92}px;height:${h*s}px;z-index:${z}">`;
+const small=(h)=>(cx,by,s,z)=>`<img class="a" src="small.svg" style="left:${cx-h*s*.37}px;top:${by-h*s*.9}px;height:${h*s}px;z-index:${z}">`;
+const friend=(col)=>(cx,by,s,z)=>fr(cx-30*s,by-74*s,76*s,col,z);
+const B=P?[[30,880,.9,'#FF6B6B',sera(112)],[560,860,.85,'#FFD23F',friend('#FFD6DE')],[290,955,.92,'#3DDC97',small(88)],[800,950,.85,'#4FB8E8',friend('#D9ECFF')]]
+ :[[30,560,.95,'#FF6B6B',sera(112)],[400,520,.85,'#FFD23F',friend('#FFE9A8')],[210,680,1,'#3DDC97',small(88)],[470,700,.9,'#4FB8E8',friend('#D6F5E6')]];
+B.forEach(b=>swan(...b));
+// 22この ブロックの さんばし（左はし）
+// 紙ふぶき少し
+for(let i=0;i<40;i++){const x=R()*W,y=R()*wy,w=8+R()*10,col=cols[i%4];if(!P&&x>660)continue;if(P&&y>220&&y<800)continue;add(`<div class="a" style="left:${x}px;top:${y}px;width:${w}px;height:${w*.6}px;background:${col};border:2px solid #1F2A44;border-radius:2px;transform:rotate(${R()*360}deg);z-index:3"></div>`);}
+// 文字
+const textBlock=(left,top,w,fs)=>add(`<div class="a t" style="left:${left}px;width:${w}px;top:${top}px;display:flex;flex-direction:column;align-items:center;z-index:2000">
+  <span class="lab" style="font-size:44px;padding:10px 34px">X フォロワー</span>
+  <div style="display:flex;align-items:flex-end;margin-top:6px"><span class="num" style="font-size:${fs}px;${S}:15px #1F2A44;text-shadow:0 14px 0 #1F2A44">${N}</span><span class="num" style="font-size:${fs*.37}px;${S}:10px #1F2A44;text-shadow:0 9px 0 #1F2A44;margin:0 0 ${fs*.09}px 14px">人</span></div>
+  <span class="num" style="font-size:80px;${S}:10px #1F2A44;text-shadow:0 8px 0 #1F2A44;color:#FFD23F;margin-top:8px">ゾロ目！</span>
+  <span class="thx" style="font-size:${P?50:52}px;padding:16px 46px;margin-top:${P?26:30}px">いつも ありがとうございます！</span></div>`);
+const panel=(left,top,w)=>add(`<div class="a" style="left:${left}px;width:${w}px;top:${top}px;display:flex;justify-content:center;z-index:2000"><div style="background:#FFFDF6;border:4px solid #1F2A44;border-radius:28px;padding:14px 18px 12px;display:flex;flex-direction:column;align-items:center;gap:10px">${icons(P?52:50,8)}<div class="name" style="font-size:28px">ケセラセラ｜パパが作るゲームとアプリ</div></div></div>`);
+if(P){textBlock(0,250,W,230);panel(0,H-178,W);}
+else{textBlock(660,70,900,300);panel(660,700,900);}
+</script></body></html>
