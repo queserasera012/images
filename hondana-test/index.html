@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>本だなの データ ためし</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@400;500&family=Mochiy+Pop+P+One&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f3e3b5;color:#2b2219;font:16px/1.55 "Kiwi Maru",system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+h1{font-family:"Mochiy Pop P One";font-weight:400;font-size:22px;margin:0}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+.note{font-size:13px;color:#6b5a48}
+#reader{width:100%;border-radius:14px;overflow:hidden;background:#1c1915;margin:10px 0}
+.btn{font:inherit;font-family:"Mochiy Pop P One";font-size:16px;min-height:48px;border:0;border-radius:14px;padding:0 18px;cursor:pointer;background:#d8443a;color:#fff;box-shadow:0 4px 0 #9b2a22}
+.btn.g{background:#fff8e6;color:#5a3b1e;box-shadow:0 4px 0 #e2c98e}
+.rowb{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+input{font:inherit;font-size:16px;min-height:48px;border-radius:12px;border:2px solid #e2c98e;padding:0 12px;flex:1;min-width:0;background:#fff}
+.case{background:#9a5a32;border-radius:10px;padding:10px;box-shadow:inset 0 0 0 4px #6e3d1f;margin:14px 0}
+.shelf{display:flex;align-items:flex-end;gap:2px;flex-wrap:wrap;row-gap:14px;min-height:190px;padding:8px 6px 0;background:linear-gradient(#5b3119,#7a4424);border-bottom:12px solid #a6643a}
+.sp{border-radius:3px 3px 1px 1px;display:flex;flex-direction:column;align-items:center;padding:10px 0 6px;box-shadow:inset -3px 0 0 rgba(0,0,0,.18),inset 2px 0 0 rgba(255,255,255,.25);border:0;font:inherit;cursor:pointer}
+.sp span{writing-mode:vertical-rl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:500}
+table{width:100%;border-collapse:collapse;font-size:13px;background:#fffaf0;border-radius:10px;overflow:hidden}
+td,th{padding:6px;border-bottom:1px solid #ecdcb8;text-align:left;vertical-align:top}
+th{font-weight:500;color:#6b5a48}
+td.c{text-align:center;white-space:nowrap}
+.ok{color:#2f8a4d;font-weight:500}.ng{color:#c0392b}
+img.cv{width:40px;height:auto;display:block;border-radius:2px}
+.sum{background:#fff8e6;border:2px solid #e2b54a;border-radius:14px;padding:12px;margin:12px 0;font-size:14px}
+.toast{position:fixed;left:16px;right:16px;top:calc(16px + env(safe-area-inset-top));background:#fff8e6;border:3px solid #e2b54a;border-radius:14px;padding:10px;text-align:center;opacity:0;transition:.3s;pointer-events:none}
+.toast.on{opacity:1}
+</style></head><body><div class="wrap">
+<h1>本だなの データ ためし</h1>
+<p class="note">家の 本の バーコード（978 で はじまる 上の段）を 読むと、本の データが どこから どれだけ 取れるかを 調べて 本だなに 並べます。送るのは ISBN の 番号だけ。記録は この スマホの 中だけです。30冊ほど 読んだら「まとめを コピー」を 押して スレッドに 貼ってください。</p>
+<div id="reader"></div>
+<div class="rowb"><button class="btn" id="start">カメラで 読む</button><button class="btn g" id="stop">とめる</button></div>
+<div class="rowb"><input id="isbn" inputmode="numeric" placeholder="ISBN を 手で 入れる（13けた）"><button class="btn g" id="go">しらべる</button></div>
+<div class="case"><div class="shelf" id="shelf"></div></div>
+<div class="sum" id="sum"></div>
+<div class="rowb"><button class="btn" id="copy">まとめを コピー</button><button class="btn g" id="clear">ぜんぶ けす</button></div>
+<table><thead><tr><th>表紙</th><th>本</th><th>どこから</th></tr></thead><tbody id="list"></tbody></table>
+<p class="note">openBD（版元ドットコム）・国立国会図書館サーチ・Google Books の 順に 聞いています。高さ（cm）は 背表紙の 高さに、ページ数は 太さに 使います。</p>
+</div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+{
+const KEY='hondana.test.v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let books=[];try{books=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(books))}catch(e){}};
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2200)};
+const PAL=['#e9a23b','#4f9fd6','#5c9e5a','#c2456b','#7a5aa6','#2f7f86','#c4553a','#36497a','#6dbfa6','#b07a3a'];
+const hashCol=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return PAL[Math.abs(h)%PAL.length]};
+function validIsbn(s){if(!/^97[89]\d{10}$/.test(s))return false;let t=0;for(let i=0;i<12;i++)t+=(+s[i])*(i%2?3:1);return (10-t%10)%10===+s[12]}
+async function j(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r}
+async function fromOpenBD(isbn){
+  const d=(await (await j('https://api.openbd.jp/v1/get?isbn='+isbn)).json())[0];if(!d)return null;
+  const s=d.summary||{},dd=(d.onix||{}).DescriptiveDetail||{};
+  const pages=+((dd.Extent||[])[0]||{}).ExtentValue||null;
+  const h=+(((dd.Measure||[]).find(m=>m.MeasureType==='01'))||{}).Measurement||null;
+  return {title:s.title,author:s.author,cover:s.cover||null,pages,hmm:h};
+}
+async function fromNDL(isbn){
+  const x=await (await j('https://ndlsearch.ndl.go.jp/api/opensearch?isbn='+isbn)).text();
+  const doc=new DOMParser().parseFromString(x,'text/xml');const it=doc.querySelector('item');if(!it)return null;
+  const t=it.querySelector('title')?.textContent;
+  const ext=[...it.getElementsByTagName('dc:extent')].map(e=>e.textContent).join(' ');
+  const p=ext.match(/(\d+)\s*[pｐ]/),cm=ext.match(/(\d+(?:\.\d+)?)\s*cm/);
+  const au=it.getElementsByTagName('author')[0]?.textContent;
+  return {title:t,author:au,pages:p?+p[1]:null,hmm:cm?Math.round(+cm[1]*10):null,cover:'https://ndlsearch.ndl.go.jp/thumbnail/'+isbn+'.jpg',ext};
+}
+async function fromGoogle(isbn){
+  const d=await (await j('https://www.googleapis.com/books/v1/volumes?q=isbn:'+isbn)).json();
+  const v=d.items?.[0]?.volumeInfo;if(!v)return null;
+  return {title:v.title,author:(v.authors||[]).join('、'),pages:v.pageCount||null,cover:v.imageLinks?.thumbnail?.replace('http:','https:')||null};
+}
+const imgOk=u=>new Promise(r=>{if(!u)return r(false);const i=new Image();i.onload=()=>r(i.naturalWidth>2);i.onerror=()=>r(false);i.src=u;setTimeout(()=>r(false),8000)});
+function avgColor(u){return new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');x.drawImage(i,0,0,8,8);const d=x.getImageData(0,0,8,8).data;let R=0,G=0,B=0;for(let k=0;k<d.length;k+=4){R+=d[k];G+=d[k+1];B+=d[k+2]}const n=d.length/4;r(`rgb(${R/n|0},${G/n|0},${B/n|0})`)}catch(e){r(null)}};i.onerror=()=>r(null);i.src=u;setTimeout(()=>r(null),8000)})}
+let busy=false;
+async function lookup(isbn){
+  if(!validIsbn(isbn)){toast('ISBN では ないみたい（978…の 13けた）');return}
+  if(books.some(b=>b.isbn===isbn)){toast('もう ならんでいるよ');return}
+  if(busy)return;busy=true;toast('しらべています…');
+  const src={};
+  for(const [k,f] of [['openbd',fromOpenBD],['ndl',fromNDL],['google',fromGoogle]]){
+    try{src[k]=await f(isbn)}catch(e){src[k]={err:String(e.message||e)}}
+  }
+  const pick=key=>{for(const k of ['openbd','ndl','google']){const v=src[k]?.[key];if(v)return [v,k]}return [null,null]};
+  const [title,tS]=pick('title'),[pages,pS]=pick('pages'),[hmm,hS]=pick('hmm');
+  let cover=null,cS=null;
+  for(const k of ['openbd','ndl','google']){const u=src[k]?.cover;if(u&&await imgOk(u)){cover=u;cS=k;break}}
+  let col=null;if(cover)col=await avgColor(cover);
+  const b={isbn,title:title||'（なまえ 不明）',tS,pages,pS,hmm,hS,cover,cS,col,colS:col?'cover':'hash',at:Date.now(),
+    raw:{openbd:!!src.openbd&&!src.openbd.err,ndl:!!src.ndl&&!src.ndl.err,google:!!src.google&&!src.google.err,err:Object.entries(src).filter(([k,v])=>v&&v.err).map(([k,v])=>k+':'+v.err).join(' ')}};
+  books.unshift(b);save();render();busy=false;toast(`「${b.title}」`);
+}
+function light(c){const m=c.match(/\d+/g);if(!m){return ['#e9a23b','#d8b56a','#6dbfa6'].includes(c)}return (+m[0]*299+ +m[1]*587+ +m[2]*114)/1000>150}
+function render(){
+  $('shelf').innerHTML=[...books].reverse().map(b=>{const col=b.col||hashCol(b.title);const w=Math.max(14,Math.min(44,Math.round(10+(b.pages||32)/5)));const h=Math.max(110,Math.min(200,Math.round((b.hmm||250)*0.62)));
+    return `<button class="sp" style="width:${w}px;height:${h}px;background:${col};color:${light(col)?'#2b2219':'#fff'}" title="${esc(b.title)}"><span>${esc(b.title)}</span></button>`}).join('')||'<p class="note" style="color:#ffe7c4">まだ 本が ないよ</p>';
+  const mk=(v,s)=>v?`<span class="ok">${s}</span>`:'<span class="ng">なし</span>';
+  $('list').innerHTML=books.map(b=>`<tr><td>${b.cover?`<img class="cv" src="${esc(b.cover)}" alt="">`:'—'}</td><td>${esc(b.title)}<br><span class="note">${b.isbn}${b.pages?'・'+b.pages+'p':''}${b.hmm?'・'+(b.hmm/10)+'cm':''}</span></td>
+   <td class="c">題 ${mk(b.tS,b.tS)}<br>頁 ${mk(b.pS,b.pS)}<br>高 ${mk(b.hS,b.hS)}<br>表紙 ${mk(b.cS,b.cS)}<br>色 ${b.col?'<span class="ok">表紙</span>':'<span class="ng">仮</span>'}</td></tr>`).join('');
+  const n=books.length,c=k=>books.filter(b=>b[k]).length,pc=k=>n?Math.round(c(k)/n*100)+'%':'—';
+  $('sum').innerHTML=`<b>${n}冊</b>　題 ${pc('tS')}・ページ ${pc('pS')}・高さ ${pc('hS')}・表紙 ${pc('cS')}・表紙の色 ${pc('col')}`;
+}
+function summaryText(){
+  const n=books.length,by=(k)=>{const o={};books.forEach(b=>{o[b[k]||'なし']=(o[b[k]||'なし']||0)+1});return Object.entries(o).map(([a,v])=>a+' '+v).join(' / ')};
+  return [`本だな ためし ${n}冊 (${navigator.userAgent.match(/iPhone OS [\d_]+|Android [\d.]+/)?.[0]||''})`,
+   `題: ${by('tS')}`,`ページ: ${by('pS')}`,`高さ: ${by('hS')}`,`表紙: ${by('cS')}`,`表紙の色: ${books.filter(b=>b.col).length}/${n}`,
+   ...books.map(b=>[b.isbn,b.title,b.tS||'-',b.pages||'-',b.pS||'-',b.hmm||'-',b.hS||'-',b.cS||'-',b.col?'色':'-',b.raw?.err||''].join('\t'))].join('\n');
+}
+$('go').onclick=()=>{lookup($('isbn').value.replace(/\D/g,''));$('isbn').value=''};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(summaryText());toast('コピーしたよ')}catch(e){toast('コピーできなかった')}};
+$('clear').onclick=()=>{if($('clear').dataset.sure){books=[];save();render();$('clear').textContent='ぜんぶ けす';delete $('clear').dataset.sure}else{$('clear').dataset.sure=1;$('clear').textContent='もう一度 押すと けす'}};
+let qr=null,last='',lastAt=0;
+$('start').onclick=async()=>{
+  try{
+    qr=qr||new Html5Qrcode('reader',{formatsToSupport:[Html5QrcodeSupportedFormats.EAN_13],verbose:false});
+    await qr.start({facingMode:'environment'},{fps:10,qrbox:{width:260,height:120}},t=>{
+      if(t===last&&Date.now()-lastAt<4000)return;last=t;lastAt=Date.now();
+      if(/^97[89]/.test(t)){navigator.vibrate?.(60);lookup(t)}else toast('下の段は 値段の バーコード。上の段（978…）を 写してね');
+    });
+  }catch(e){toast('カメラが 使えない：'+(e.message||e))}
+};
+$('stop').onclick=()=>{qr&&qr.isScanning&&qr.stop()};
+render();
+}
+</script>
+</body></html>
