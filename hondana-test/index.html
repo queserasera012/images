@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>本だなの データ ためし（v2 同時）</title>
+<title>本だなの データ ためし（v3 同時）</title>
 <meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@400;500&family=Mochiy+Pop+P+One&display=swap" rel="stylesheet">
 <style>
@@ -79,7 +79,7 @@ const imgOk=u=>new Promise(r=>{if(!u)return r(false);const i=new Image();i.onloa
 function avgColor(u){return new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');x.drawImage(i,0,0,8,8);const d=x.getImageData(0,0,8,8).data;let R=0,G=0,B=0;for(let k=0;k<d.length;k+=4){R+=d[k];G+=d[k+1];B+=d[k+2]}const n=d.length/4;r(`rgb(${R/n|0},${G/n|0},${B/n|0})`)}catch(e){r(null)}};i.onerror=()=>r(null);i.src=u;setTimeout(()=>r(null),4000)})}
 let busy=false;
 const SERVER='https://hondana-server.queserasera012.workers.dev';
-async function fromServer(isbn){const r=await fetch(SERVER+'/book?isbn='+isbn);if(r.status===404)return null;if(!r.ok)throw new Error(r.status);const d=await r.json();return {title:d.title||null,author:d.author||'',cover:d.cover||null}}
+async function fromServer(isbn){const r=await fetch(SERVER+'/book?isbn='+isbn);if(r.status===404)return null;if(!r.ok)throw new Error(r.status);const d=await r.json();return {title:d.title||null,author:d.author||'',cover:d.cover||null,weak:d.weakTitle||null}}
 const tmo=(p,ms)=>Promise.race([p,new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),ms))]);
 // 2026-12-09：同時に 聞いて 届いた順に 埋める（前は 順番に 聞いていて 遅かった）。表紙は サーバー（Yahoo!ショッピング）
 async function lookup(isbn){
@@ -89,13 +89,15 @@ async function lookup(isbn){
   const b={isbn,title:'（しらべちゅう）',tS:null,pages:null,pS:null,hmm:null,hS:null,cover:null,cS:null,col:null,at:Date.now(),tMs:null,cMs:null,raw:{err:''}};
   books.unshift(b);save();render();toast('ならべたよ');
   const ORDER={openbd:0,ndl:1,yahoo:2};
-  const take=(k,v)=>{if(!v)return;const ms=Math.round(performance.now()-t0);
+  const take=(k,v)=>{if(!v)return;if(v.weak)b._weak=v.weak;const ms=Math.round(performance.now()-t0);
     if(v.title&&(!b.tS||ORDER[k]<ORDER[b.tS])){b.title=v.title;if(!b.tS)b.tMs=ms;b.tS=k}
     if(v.pages&&!b.pS){b.pages=v.pages;b.pS=k} if(v.hmm&&!b.hS){b.hmm=v.hmm;b.hS=k}
     if(v.cover&&k==='yahoo'&&!b.cS){b.cover=v.cover;b.cS=k;b.cMs=ms;avgColor(v.cover).then(c=>{if(c){b.col=c;save();render()}})}
     save();render()};
   await Promise.allSettled([['openbd',fromOpenBD],['ndl',fromNDL],['yahoo',fromServer]].map(([k,f])=>tmo(f(isbn),5000).then(v=>take(k,v)).catch(e=>{b.raw.err+=k+':'+(e.message||e)+' '})));
+  if(!b.tS&&b._weak){b.title=b._weak;b.tS='yahoo名'}
   if(!b.tS)b.title='（なまえ 不明）';
+  delete b._weak;
   save();render();
 }
 function light(c){const m=c.match(/\d+/g);if(!m){return ['#e9a23b','#d8b56a','#6dbfa6'].includes(c)}return (+m[0]*299+ +m[1]*587+ +m[2]*114)/1000>150}
