@@ -403,7 +403,7 @@ label.inline{display:flex;gap:8px;align-items:center}
     var others=kidIds().length>0;
     app.innerHTML = '<h1>🐾 モコの えいごポスト</h1><p class="sub">'+(others?'あたらしい 子を ついかします。'+(prevKid&&K.kids[prevKid]?esc(kidName(prevKid))+' の きろくは そのまま のこります（「やめる」で もどれます）。':''):'おうちの人が さいしょに きめてください。')+'</p>'+
       '<div class="card"><label>なまえ（英語で よぶ名前・なくてもOK）<input id="nm" maxlength="12" placeholder="Yuki"></label>'+
-      '<label>レベル<select id="lv">'+[0,1,2,3].map(function(k){return '<option value="'+k+'"'+(k===1?' selected':'')+'>'+L.levels[k].label+'：'+L.levels[k].who+'</option>'}).join('')+'</select></label>'+
+      '<label>レベル<select id="lv">'+[2,3,1,0].map(function(k){return '<option value="'+k+'"'+(k===2?' selected':'')+'>'+L.levels[k].label+'：'+L.levels[k].who+'</option>'}).join('')+'</select></label>'+
       '<p class="note">レベルは あとから「おうち」で変えられます。手紙は 1日1通、ひらいた日から はじまります。</p>'+
       '<div class="row center"><button class="btn main" id="go">はじめる</button>'+(others?'<button class="btn" id="cancel">やめる</button>':'')+'</div></div>';
     document.getElementById('go').onclick=function(){

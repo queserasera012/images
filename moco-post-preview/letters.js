@@ -127,7 +127,7 @@ window.LETTERS = {
   fixedIndex: {tokyo:0,hawaii:1,australia:2,reef:3,naples:4,venice:5,egypt:6,kenya:7,paris:8,london:9},
   levels: {
     0: {
-      label:'レベル0', who:'はじめて・まだ よめなくて いい', rule:'1〜2文。1文は 3語まで。え と おと が しゅやく。しつもんは まいにち おなじ「Which do you like?（どっちが すき？）」。へんじは 絵を 1つ えらぶ。',
+      label:'レベル0', who:'（まだ よめない子・絵を えらぶだけ）', rule:'1〜2文。1文は 3語まで。え と おと が しゅやく。しつもんは まいにち おなじ「Which do you like?（どっちが すき？）」。へんじは 絵を 1つ えらぶ。',
       letters: [
         {pic:'✈️', en:['Hello!','I am Moco.'], ja:['こんにちは！','ぼく モコ。'], words:{}, q:'Which do you like?', qja:'どっちが すき？', choices:[{e:'✈️',en:'Plane!',ja:'ひこうき', m:'Me too! Planes go up! Zoom!', mja:'ぼくも！ ひこうき は うえに とぶ！ びゅーん！'},{e:'🚗',en:'Car!',ja:'くるま', m:'Me too! Cars go fast! Vroom!', mja:'ぼくも！ くるま は はやい！ ブーン！'}]},
         {pic:'🌊', en:['Hello!','Blue {sea}!'], ja:['こんにちは！','あおい うみ！'], words:{sea:'うみ'}, q:'Which do you like?', qja:'どっちが すき？', choices:[{e:'🌊',en:'Sea!',ja:'うみ', m:'Me too! Big blue sea!', mja:'ぼくも！ うみ は おおきい！'},{e:'🏊',en:'Pool!',ja:'プール', m:'Me too! Splash splash! Fun!', mja:'ぼくも！ ばしゃばしゃ！ たのしい！'}]},
@@ -142,7 +142,7 @@ window.LETTERS = {
       ]
     },
     1: {
-      label:'レベル1', who:'ようちえん〜小1・はじめて よむ', rule:'3文。1文に ことばは 5つまで。あたらしい ことばは 1つ。へんじは 絵つきの 文を えらぶ。',
+      label:'レベル1', who:'（よみはじめ・絵つきの 文を えらぶ）', rule:'3文。1文に ことばは 5つまで。あたらしい ことばは 1つ。へんじは 絵つきの 文を えらぶ。',
       letters: [
         {en:['Hello! I am Moco.','I am at the {airport}.','I see a big plane!'], ja:['こんにちは！ ぼく モコ。','くうこう に いるよ。','おおきな ひこうき が みえる！'], words:{airport:'くうこう'}, q:'Do you like planes?', qja:'ひこうき すき？', choices:[{e:'😊',en:'Yes! I like planes.',ja:'うん、ひこうき すき', m:'Me too! Planes are fast. I fly tomorrow!', mja:'ぼくも！ ひこうき は はやい。 あした とぶよ！'},{e:'🚗',en:'No. I like cars.',ja:'ううん、くるま が すき', m:'OK! Cars are fun. I see red cars here!', mja:'そっか！ くるま は たのしい。 ここ に あかい くるま が あるよ！'},{e:'🚂',en:'I like trains!',ja:'でんしゃ が すき！', m:'Me too! Trains go choo-choo. I ride one!', mja:'ぼくも！ でんしゃ は しゅっしゅっ。 ぼく のるよ！'}]},
         {en:['Hello! I am in Hawaii.','I see the {sea}.','It is blue!'], ja:['こんにちは！ ハワイ に いるよ。','うみ が みえる。','あおい！'], words:{sea:'うみ'}, q:'Do you like the sea?', qja:'うみ すき？', choices:[{e:'😊',en:'Yes! I like the sea.',ja:'うん、うみ すき', m:'Me too! The sea is blue. I swim today!', mja:'ぼくも！ うみ は あおい。 きょう およぐよ！'},{e:'🏔️',en:'No. I like mountains.',ja:'ううん、やま が すき', m:'OK! Mountains are tall. I see one far away!', mja:'そっか！ やま は たかい。 とおく に みえるよ！'},{e:'🏊',en:'I like the pool!',ja:'プール が すき！', m:'Me too! Splash! The pool is cool!', mja:'ぼくも！ ばしゃん！ プール は つめたい！'}]},
@@ -157,7 +157,7 @@ window.LETTERS = {
       ]
     },
     2: {
-      label:'レベル2', who:'小1〜小2・みじかい文が よめる', rule:'4〜5文。can / eat / go / today が入る。あたらしい ことばは 1〜2つ。',
+      label:'レベル2', who:'小3〜小5・1文を 書く（ここから）', rule:'4〜5文。can / eat / go / today が入る。あたらしい ことばは 1〜2つ。',
       letters: [
         {en:['Hello! I am Moco.','Today I am at the airport.','I go to Hawaii!','I am {excited}!'], ja:['こんにちは！ ぼく モコ。','きょう は くうこう に いるよ。','ハワイ に いくよ！','わくわく してる！'], words:{excited:'わくわく'}, q:'Where do you want to go?', tiles:['I','want to go to','Hawaii','the sea','the mountains','the zoo','Japan']},
         {en:['Hello from Hawaii!','The sea is blue and warm.','I can {swim}!','I see a big {turtle}.'], ja:['ハワイ から こんにちは！','うみ は あおくて あたたかい。','ぼく およげるよ！','おおきな カメ が みえる。'], words:{swim:'およぐ',turtle:'カメ'}, q:'Can you swim?', tiles:['Yes, I can!','No, I can\'t.','I','can','swim','run','jump','a little']},
@@ -172,7 +172,7 @@ window.LETTERS = {
       ]
     },
     3: {
-      label:'レベル3', who:'小3〜小4・じぶんで 文を つくれる', rule:'5〜6文。What / Where / because が入る。あたらしい ことばは 2つ。',
+      label:'レベル3', who:'小3〜小5・2文を 書く・ならべる', rule:'5〜6文。What / Where / because が入る。あたらしい ことばは 2つ。',
       letters: [
         {en:['Hello! I am Moco.','Today I start my {trip} around the world!','I am at Tokyo Airport now.','My bag is small, but my {dream} is big.','First, I fly to Hawaii.'], ja:['こんにちは！ ぼく モコ。','きょう から せかい いっしゅう の たび を はじめるよ！','いま とうきょう の くうこう に いる。','カバン は ちいさいけど、ゆめ は おおきい。','まず ハワイ に とぶよ。'], words:{trip:'たび',dream:'ゆめ'}, q:'Where do you want to go in the world?', tiles:['I','want to go to','America','Egypt','France','the sea','because','I like','animals','food']},
         {en:['Hello from Hawaii!','The sea is warm and blue.','I swam with a big {turtle} today.','It was slow but very {friendly}.','Hawaii is sunny every day.'], ja:['ハワイ から こんにちは！','うみ は あたたかくて あおい。','きょう おおきな カメ と およいだ。','ゆっくり だけど とても なかよし。','ハワイ は まいにち はれ。'], words:{turtle:'カメ',friendly:'なかよしな・やさしい'}, q:'What do you like to do in summer?', tiles:['I','like to','swim','eat ice cream','go camping','play outside','in summer','because','it is','fun']},
