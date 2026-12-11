@@ -648,6 +648,7 @@ label.inline{display:flex;gap:8px;align-items:center}
     function ask(){
       if(n>=qs.length){ S.quizLog=(S.quizLog||[]).concat([ok/qs.length]).slice(-10); save(); app.innerHTML='<h1>🎧 ことばクイズ</h1><div class="card"><div class="star">'+'⭐'.repeat(ok)+'☆'.repeat(qs.length-ok)+'</div><p class="q" style="text-align:center"><span>'+ok+' / '+qs.length+'</span></p><div class="row center"><button class="btn main" id="again">もういちど</button><button class="btn" id="back">🗺️ もどる</button></div></div>';
         document.getElementById('again').onclick=renderQuiz; document.getElementById('back').onclick=function(){ tab='play'; render(); }; return; }
+      var miss=false;  // 1回目で当てた問題だけ数える（前は 当たるまで押せて いつも 5/5 だった・2026-12-11 レビュー B-1）
       var w=qs[n], others=pool.filter(function(o){return o.en!==w.en}).sort(function(){return Math.random()-.5}).slice(0,2), opts=[w].concat(others).sort(function(){return Math.random()-.5});
       app.innerHTML='<h1>🎧 ことばクイズ</h1><p class="sub">'+(n+1)+' / '+qs.length+'</p><div class="card"><div class="row center"><button class="btn big on" id="hear">🔊 きく</button></div><p class="note" style="text-align:center">きこえた ものを おしてね</p>'+
         '<div class="quiz">'+opts.map(function(o,k){return '<button class="choice" data-k="'+k+'"><span class="ce">'+o.e+'</span></button>'}).join('')+'</div><p class="note" id="fb" style="text-align:center;min-height:1.2em"></p></div>';
@@ -655,8 +656,8 @@ label.inline{display:flex;gap:8px;align-items:center}
       speak(w.en);
       document.querySelectorAll('.quiz .choice').forEach(function(b){ b.onclick=function(){
         var o=opts[parseInt(b.dataset.k,10)]; var fb=document.getElementById('fb');
-        if(o.en===w.en){ ok++; b.classList.add('picked'); fb.textContent='⭕ '+w.en+'（'+w.ja+'）'; document.querySelectorAll('.quiz .choice').forEach(function(x){x.disabled=true}); setTimeout(function(){ n++; ask(); }, 1100); }
-        else { b.disabled=true; fb.textContent='もういちど きいてみよう'; speak(w.en); }
+        if(o.en===w.en){ if(!miss) ok++; b.classList.add('picked'); fb.textContent='⭕ '+w.en+'（'+w.ja+'）'; document.querySelectorAll('.quiz .choice').forEach(function(x){x.disabled=true}); setTimeout(function(){ n++; ask(); }, 1100); }
+        else { miss=true; b.disabled=true; fb.textContent='もういちど きいてみよう'; speak(w.en); }
       }; });
     }
     ask();
@@ -666,7 +667,7 @@ label.inline{display:flex;gap:8px;align-items:center}
     var i=todayIndex(), from=Math.max(0,i-6), opened=0, n=0, taps=0;
     for(var k=from;k<=i;k++){ if(S.opened[k]) opened++; if(S.done[k]){ n++; taps+=(S.level>=2?((S.jaBy||{})[k]||0):((S.spBy||{})[k]||0)); } }
     var ql=(S.quizLog||[]).slice(-3), quiz = ql.length ? ql.reduce(function(a,b){return a+b},0)/ql.length : null;
-    return { opened:opened, tapsAvg: n? taps/n : 0, quiz:quiz, quizN:ql.length, okOpen:opened>=5, okTaps:(n>0 && taps/n<=1), okQuiz:(ql.length>=3 && quiz>=0.8) };
+    return { opened:opened, tapsAvg: n? taps/n : 0, quiz:quiz, quizN:ql.length, okOpen:opened>=5, okTaps:(S.level<2 ? n>0 : (n>0 && taps/n<=1)), okQuiz:(ql.length>=3 && quiz>=0.8) };
   }
   function levelReady(){ var st=levelStats(); return S.level<3 && !S.lockLevel && st.okOpen && st.okTaps && st.okQuiz && !(S.askAfter>todayIndex()); }
   function psHtml(){
@@ -725,11 +726,11 @@ label.inline{display:flex;gap:8px;align-items:center}
     app.innerHTML = '<h1>👪 おうちの ひと</h1>'+
       '<div class="ptabs" role="tablist">'+PT.map(function(t){ return '<button role="tab" data-pt="'+t[0]+'" aria-selected="'+(ptab===t[0])+'">'+t[1]+'</button>'; }).join('')+'</div>'+
       pane('look')+kidsRow+
-      '<div class="card"><h2>'+who+' の こんしゅう</h2><div class="stat"><div><b>'+read+'</b><small>読んだ手紙</small></div><div><b>'+Object.keys(learned).length+'</b><small>読めた新しい語</small></div><div><b>'+Object.keys(used).length+'</b><small>自分で使った語</small></div></div>'+
+      '<div class="card"><h2>'+who+' の これまで</h2><div class="stat"><div><b>'+read+'</b><small>読んだ手紙</small></div><div><b>'+Object.keys(learned).length+'</b><small>手紙に出た新しい語</small></div><div><b>'+Object.keys(used).length+'</b><small>自分で使った語</small></div></div>'+
       (doneKeys.length? '<p class="note">えの なかで みつけた ことば：'+Object.keys(S.found||{}).reduce(function(a,k){return a+S.found[k].length},0)+'こ ／ モコに きいた かず：'+Object.keys(S.asked||{}).reduce(function(a,k){return a+S.asked[k].length},0)+'回 ／ ことばクイズ：'+(S.quiz||0)+'回</p>'+
       '<p class="note">はじめて使った言いかた：「'+esc(S.done[doneKeys[doneKeys.length-1]].reply.join(' '))+'」。「にほんご」を見た回数：'+S.jaTaps+'</p>' : '<p class="note">まだ返事がありません。</p>')+'</div>'+
       (function(){ var st=levelStats(); var ck=function(b){return b?'✅':'⬜'}; return '<div class="card"><h2>'+who+' の レベル</h2><p class="note">いま：<b>'+L.levels[S.level].label+'</b>（'+L.levels[S.level].who+'）。モコが「すこし ながい てがみ、かいてもいい？」と聞いて、子が「いいよ」と言うと上がります。下がりません。</p>'+
-        '<p class="note">つぎに上がる めやす（直近7通）：<br>'+ck(st.okOpen)+' 開いた手紙 '+st.opened+' / 7（5以上）<br>'+ck(st.okTaps)+' 1通あたり '+(S.level>=2?'「にほんご」':'「きく」')+'を押した回数 '+st.tapsAvg.toFixed(1)+'（1以下）<br>'+ck(st.okQuiz)+' ことばクイズ 直近3回の正答率 '+(st.quiz===null?'—':Math.round(st.quiz*100)+'%')+'（80%以上・'+st.quizN+'/3回）</p>'+
+        '<p class="note">つぎに上がる めやす（直近7通）：<br>'+ck(st.okOpen)+' 開いた手紙 '+st.opened+' / 7（5以上）<br>'+(S.level>=2 ? ck(st.okTaps)+' 1通あたり「にほんご」を押した回数 '+st.tapsAvg.toFixed(1)+'（1以下）<br>' : ck(st.okTaps)+' 返事を出した手紙がある（「きく」の回数は めやすに しません・'+st.tapsAvg.toFixed(1)+'回）<br>')+ck(st.okQuiz)+' ことばクイズ 直近3回の正答率 '+(st.quiz===null?'—':Math.round(st.quiz*100)+'%')+'（80%以上・'+st.quizN+'/3回）</p>'+
         '<label class="inline"><input type="checkbox" id="lk"'+(S.lockLevel?' checked':'')+'> レベルを固定する（モコは聞かない）</label>'+
         (function(){ var ks=Object.keys(S.done).filter(function(k){return S.done[k].same!==null&&S.done[k].same!==undefined}); if(!ks.length) return ''; var ok=ks.filter(function(k){return S.done[k].same}).length; var oa=[]; Object.keys(S.done).forEach(function(k){ (S.done[k].order||[]).forEach(function(r){oa.push(r)}); }); var o1=oa.filter(function(r){return r.ok}).length; return '<p class="note">✏️ 書く力（レベル2〜3・AI の手紙）：そのまま通った文 '+ok+' / '+ks.length+'（直しが入った文は「モコなら こう かくよ」で見せています）'+(oa.length?'<br>🔀 ならべかえ（レベル3）：1回で ぴったり '+o1+' / '+oa.length+'文':'')+'</p>'; })()+
         ((S.levelLog||[]).length?'<p class="note">これまで：'+S.levelLog.map(function(e){return e.at+' → '+L.levels[e.to].label+'（'+(e.by==='moco'?'モコが聞いた':'おうちの人')+'）'}).join('、')+'</p>':'')+'</div>'; })()+
