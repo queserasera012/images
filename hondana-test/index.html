@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>本だなの データ ためし（v3 同時）</title>
+<title>本だなの データ ためし（v4 表紙の 出どころ）</title>
 <meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@400;500&family=Mochiy+Pop+P+One&display=swap" rel="stylesheet">
 <style>
@@ -92,6 +92,7 @@ async function lookup(isbn){
   const take=(k,v)=>{if(!v)return;if(v.weak)b._weak=v.weak;const ms=Math.round(performance.now()-t0);
     if(v.title&&(!b.tS||ORDER[k]<ORDER[b.tS])){b.title=v.title;if(!b.tS)b.tMs=ms;b.tS=k}
     if(v.pages&&!b.pS){b.pages=v.pages;b.pS=k} if(v.hmm&&!b.hS){b.hmm=v.hmm;b.hS=k}
+    if(k==='openbd')b.ob=v.cover?1:0;
     if(v.cover&&k==='yahoo'&&!b.cS){b.cover=v.cover;b.cS=k;b.cMs=ms;avgColor(v.cover).then(c=>{if(c){b.col=c;save();render()}})}
     save();render()};
   await Promise.allSettled([['openbd',fromOpenBD],['ndl',fromNDL],['yahoo',fromServer]].map(([k,f])=>tmo(f(isbn),5000).then(v=>take(k,v)).catch(e=>{b.raw.err+=k+':'+(e.message||e)+' '})));
@@ -106,15 +107,19 @@ function render(){
     return `<button class="sp" style="width:${w}px;height:${h}px;background:${col};color:${light(col)?'#2b2219':'#fff'}" title="${esc(b.title)}"><span>${esc(b.title)}</span></button>`}).join('')||'<p class="note" style="color:#ffe7c4">まだ 本が ないよ</p>';
   const mk=(v,s)=>v?`<span class="ok">${s}</span>`:'<span class="ng">なし</span>';
   $('list').innerHTML=books.map(b=>`<tr><td>${b.cover?`<img class="cv" src="${esc(b.cover)}" alt="">`:'—'}</td><td>${esc(b.title)}<br><span class="note">${b.isbn}${b.pages?'・'+b.pages+'p':''}${b.hmm?'・'+(b.hmm/10)+'cm':''}</span></td>
-   <td class="c">題 ${mk(b.tS,b.tS+(b.tMs?' '+(b.tMs/1000).toFixed(1)+'秒':''))}<br>頁 ${mk(b.pS,b.pS)}<br>高 ${mk(b.hS,b.hS)}<br>表紙 ${mk(b.cS,b.cS+(b.cMs?' '+(b.cMs/1000).toFixed(1)+'秒':''))}<br>色 ${b.col?'<span class="ok">表紙</span>':'<span class="ng">仮</span>'}</td></tr>`).join('');
+   <td class="c">題 ${mk(b.tS,b.tS+(b.tMs?' '+(b.tMs/1000).toFixed(1)+'秒':''))}<br>頁 ${mk(b.pS,b.pS)}<br>高 ${mk(b.hS,b.hS)}<br>表紙 ${mk(b.cS,b.cS+(b.cMs?' '+(b.cMs/1000).toFixed(1)+'秒':''))}<br>色 ${b.col?'<span class="ok">表紙</span>':'<span class="ng">仮</span>'}<br>国会図書館 ${b.nd==null?'…':mk(b.nd,'あり')}<br>openBD ${b.ob==null?'—':mk(b.ob,'あり')}</td></tr>`).join('');
+  probe();
   const n=books.length,c=k=>books.filter(b=>b[k]).length,pc=k=>n?Math.round(c(k)/n*100)+'%':'—';
-  $('sum').innerHTML=`<b>${n}冊</b>　題 ${pc('tS')}・ページ ${pc('pS')}・高さ ${pc('hS')}・表紙 ${pc('cS')}・表紙の色 ${pc('col')}`;
+  $('sum').innerHTML=`<b>${n}冊</b>　題 ${pc('tS')}・ページ ${pc('pS')}・高さ ${pc('hS')}・表紙(Yahoo) ${pc('cS')}・表紙の色 ${pc('col')}<br>表紙の 出どころ くらべ：国会図書館 ${c('nd')}/${n}・openBD ${c('ob')}/${n}・Yahoo ${c('cS')}/${n}`;
 }
+// 国会図書館の 書影（出どころは JPRO）が あるかを 端末から 確かめる（クラウドからは 403 で 見られない）
+const PR=new Set();
+function probe(){books.forEach(b=>{if(b.nd!=null||PR.has(b.isbn)||!/^97[89]\d{10}$/.test(b.isbn))return;PR.add(b.isbn);const im=new Image();im.onload=()=>{b.nd=im.naturalWidth>1?1:0;save();render()};im.onerror=()=>{b.nd=0;save();render()};im.src='https://ndlsearch.ndl.go.jp/thumbnail/'+b.isbn+'.jpg'})}
 function summaryText(){
   const n=books.length,by=(k)=>{const o={};books.forEach(b=>{o[b[k]||'なし']=(o[b[k]||'なし']||0)+1});return Object.entries(o).map(([a,v])=>a+' '+v).join(' / ')};
   return [`本だな ためし ${n}冊 (${navigator.userAgent.match(/iPhone OS [\d_]+|Android [\d.]+/)?.[0]||''})`,
-   `題: ${by('tS')}`,`ページ: ${by('pS')}`,`高さ: ${by('hS')}`,`表紙: ${by('cS')}`,`表紙の色: ${books.filter(b=>b.col).length}/${n}`,
-   ...books.map(b=>[b.isbn,b.title,b.tS||'-',b.pages||'-',b.pS||'-',b.hmm||'-',b.hS||'-',b.cS||'-',b.col?'色':'-',b.tMs??'-',b.cMs??'-',b.raw?.err||''].join('\t'))].join('\n');
+   `題: ${by('tS')}`,`ページ: ${by('pS')}`,`高さ: ${by('hS')}`,`表紙: ${by('cS')}`,`国会図書館の書影: ${books.filter(b=>b.nd).length}/${n}`,`openBDの書影: ${books.filter(b=>b.ob).length}/${n}`,`表紙の色: ${books.filter(b=>b.col).length}/${n}`,
+   ...books.map(b=>[b.isbn,b.title,b.tS||'-',b.pages||'-',b.pS||'-',b.hmm||'-',b.hS||'-',b.cS||'-',b.col?'色':'-',b.tMs??'-',b.cMs??'-','ndl'+(b.nd??'-'),'obd'+(b.ob??'-'),b.raw?.err||''].join('\t'))].join('\n');
 }
 $('go').onclick=()=>{lookup($('isbn').value.replace(/\D/g,''));$('isbn').value=''};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(summaryText());toast('コピーしたよ')}catch(e){toast('コピーできなかった')}};
