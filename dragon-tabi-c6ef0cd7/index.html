@@ -331,19 +331,19 @@ function drawZk(){
  else items=FORMS.map((f,i)=>({id:"d"+i,n:f.n,ok:formOf(save.lv)>=i,sub:["さいしょ","レベル8で しんか","レベル15で しんか"][i],d:i}));
  const nm=items.filter(x=>x.ok).length;
  $("zkInfo").textContent=zkTab==="m"?`みつけた てき ${nm} / ${items.length}　たおした てき ${Object.keys(beat).length}`:`${nm} / ${items.length}`;
- $("zkGrid").innerHTML=items.map((x,k)=>`<div class="zc ${x.ok?"":"no"}" data-k="${k}"><svg viewBox="0 0 100 100"><use href="#${x.id}" width="100" height="100"/></svg>${x.ok?x.n:"？？？"}<b>${x.sub}</b></div>`).join("");
- $("zkGrid").querySelectorAll(".zc").forEach(c=>c.onclick=()=>{const x=items[+c.dataset.k];if(!x.ok){beep(200);return}beep(700);showZk(x)});
+ $("zkGrid").innerHTML=items.map((x,k)=>`<div class="zc ${x.ok?"":"no"}" data-k="${k}"><svg viewBox="0 0 100 100"><use href="#${x.id}" width="100" height="100"/></svg>${x.ok?x.n:"？？？"}<b>${x.sub}</b>${x.i!=null&&(PLACES[x.i].e.weak||PLACES[x.i].e.ww)?`<b style="color:#b8322b">きゅうしょ：${PLACES[x.i].e.weak?MV[PLACES[x.i].e.weak]:"おみずパンチ"}</b>`:""}</div>`).join("");
+ $("zkGrid").querySelectorAll(".zc").forEach(c=>c.onclick=()=>{const x=items[+c.dataset.k];if(!x.ok&&x.i==null){beep(200);return}beep(700);showZk(x)});
 }
 function showZk(x){
  let body="",tags="";
  if(x.i!=null){const p=PLACES[x.i],e=p.e,b=((x.kw?save.kbeat:save.beat)||{})[x.i]||0;
-  tags=`<span>${p.n}</span>`+(e.weak?`<span>にがて：${MV[e.weak]}</span>`:"")+(e.ww?`<span>にがて：おみずパンチ</span>`:"")+(e.resist?`<span>きかない：${MV[e.resist]}</span>`:"")+(e.wr?`<span>きかない：おみずパンチ</span>`:"")+(e.boss?`<span>ラスボス</span>`:"");
-  body=b?`たいりょく ${e.hp}（ふつう）。${b}かい たおした！`:"まだ たおして いない。にがてな わざを みつけよう！"}
+  tags=`<span>${p.n}</span>`+(e.weak?`<span style="background:#ffd23f">きゅうしょ：${MV[e.weak]}</span>`:"")+(e.ww?`<span style="background:#ffd23f">きゅうしょ：おみずパンチ</span>`:"")+(!e.weak&&!e.ww?`<span>きゅうしょ：なし</span>`:"")+(e.resist?`<span>きかない：${MV[e.resist]}</span>`:"")+(e.wr?`<span>きかない：おみずパンチ</span>`:"")+(e.boss?`<span>ラスボス</span>`:"");
+  body=(e.weak||e.ww?"きゅうしょの わざで こうげきすると ダメージ 2ばい！ ":"")+(b?`${b}かい たおした！`:x.ok?"まだ たおして いない。":"まだ あって いない てき。")}
  else if(x.g){tags="<span>たからばこ</span>";const gb=(save.gbeat||{})[x.gj]||0;body=`たからばこに かくれて いる。${GT[x.gj].t} 6かいで にげる！`+(gb?` ${gb}かい たおした！`:"")}
  else if(x.f){body=`たたかいで ${FR[x.f].t}。`}
  else body=`${x.sub}。`;
- $("mPic").innerHTML=`<svg viewBox="0 0 100 100"><use href="#${x.id}" width="100" height="100"/></svg><div class="tags">${tags}</div>`;
- queue.push([x.n,body,"とじる",null]);if(queue.length===1)nextMsg();
+ $("mPic").innerHTML=`<svg viewBox="0 0 100 100" style="${x.ok?"":"filter:brightness(0) opacity(.35)"}"><use href="#${x.id}" width="100" height="100"/></svg><div class="tags">${tags}</div>`;
+ queue.push([x.ok?x.n:"？？？",body,"とじる",null]);if(queue.length===1)nextMsg();
 }
 const SHOP=[
  {k:"atk",n:"するどい つめ",c:"#ff6b6b",ic:"つ",t:"どの わざも ダメージ +3",max:10,p:30},
@@ -366,7 +366,7 @@ $("zkBtn").onclick=()=>{beep(600);zukan()};$("zkBack").onclick=()=>{show("map");
 function drawDiff(){$("diffs").innerHTML=DIFF.map((d,k)=>`<button data-k="${k}" class="${(save.diff??2)===k?"dsel":""}" style="font-size:14px;min-height:48px;padding:8px 2px">${d.n}<small>${k===0?"てき よわい":`てき ${d.cnt}ひき`}</small></button>`).join("");$("diffs").querySelectorAll("button").forEach(b=>b.onclick=()=>{save.diff=+b.dataset.k;store();drawDiff();beep(500)})}
 drawDiff();
 $("topBtn").onclick=()=>{beep(500);refreshTitle();drawDiff();show("title")};
-$("start").onclick=()=>{beep(660);show("map");drawMap()};
+$("start").onclick=()=>{beep(660);show("map");drawMap();if(!save.tipK){save.tipK=1;store();msg("ひみつの ヒント","ずかんには てきの「きゅうしょ」が のって いるよ！ きゅうしょの わざで こうげきすると ダメージが 2ばい！ たたかう まえに ずかんを みてね。","わかった")}};
 $("reset").onclick=()=>msg("はじめから？","レベルと すすんだ ところが もどるよ。","はじめから やる",()=>{save={lv:1,exp:0,cleared:0,dv:2,diff:save.diff??2};store();refreshTitle();drawDiff();beep(330)});
 $("go").onclick=()=>startBattle(Math.min(save.cleared,PLACES.length-1));
 $("cFire").onclick=()=>act("fire");$("cBite").onclick=()=>act("bite");$("cGuard").onclick=()=>act("guard");$("cTail").onclick=()=>act("tail");$("cThun").onclick=()=>act("thun");$("cWater").onclick=()=>act("water");
