@@ -246,23 +246,25 @@ function startBattle(i,ghost){
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const SP=[{n:"かいふく",t:"ドラゴンを なおす"},{n:"なぎはらい",t:"てき みんなに こうげき"},{n:"しびれ こうげき",t:"てきを しびれさせる"},{n:"まもりの かべ",t:"てきの こうげきを はんぶんに"},{n:"ひっさつ",t:"すごく つよい こうげき"},{n:"やみの ほのお",t:"てき みんなに すごい こうげき"},{n:"おかね なげ",t:"こうげきして おかねも もらえる"}];
 function palInfo(key){const i=+key.slice(1),kw=key[0]==="k";if(key[0]==="g")return{i,n:GT[i].n,s:GT[i].s,sp:6};return{i,n:kw?KW[i].n:PLACES[i].e.n,s:kw?KW[i].s:PLACES[i].e.s,sp:PLACES[i].e.boss?5:i%5}}
-const palList=()=>Object.keys(save.pals||{});
-function palPick(){const P=palInfo(B.pal);$("palT").textContent=`${P.n}の わざを えらんでね`;
+const palList=()=>Object.keys(save.pals||{}),plv=k=>(save.pals||{})[k]||1;
+function palPick(){const P=palInfo(B.pal);$("palT").textContent=`${P.n}（レベル ${plv(B.pal)}）の わざを えらんでね`;
  $("pA").innerHTML=`こうげき<small>なんかいでも</small>`;$("pB").innerHTML=`${SP[P.sp].n}<small>${B.palSp>0?`のこり ${B.palSp} かい`:"もう つかえない"}</small>`;$("pB").disabled=B.palSp<=0;
  $("cmds").style.display="none";$("palCmds").style.display="grid";beep(700,.06);
  return new Promise(r=>{$("pA").onclick=()=>r("a");$("pB").onclick=()=>{if(B.palSp>0)r("b")}}).then(c=>{$("palCmds").style.display="none";$("cmds").style.display="";return c})}
-async function palAct(c){const P=palInfo(B.pal),lv=save.lv,base=()=>R(3+lv+(lv>>1),6+lv+(lv>>1)),u=$("palUse");anim(u,"lunge");await wait(200);
+async function palAct(c){const P=palInfo(B.pal),lv=save.lv,pl=plv(B.pal)-1,base=()=>R(3+lv+(lv>>1)+pl*2,6+lv+(lv>>1)+pl*2),u=$("palUse");anim(u,"lunge");await wait(200);
  if(c==="a"){const d=base();beep(500,.08);return hit(d,`${P.n}の こうげき！ ${d} の ダメージ！`)}
  B.palSp--;
- if(P.sp===0){const h=Math.min(8+lv*2,maxHp()-B.php);B.php+=h;pop("+"+h,"18%","#3ddc97");log(`${P.n}の かいふく！ ${h} もどった`);beep(620,.2,"sine");hud();return wait(700)}
+ if(P.sp===0){const h=Math.min(8+lv*2+pl*2,maxHp()-B.php);B.php+=h;pop("+"+h,"18%","#3ddc97");log(`${P.n}の かいふく！ ${h} もどった`);beep(620,.2,"sine");hud();return wait(700)}
  if(P.sp===1){for(let j=0;j<B.foes.length;j++){const f=B.foes[j];if(f.hp<=0)continue;const d=Math.round(base()*.8);await hit(d,`${P.n}の なぎはらい！ ${f.name}に ${d}！`,j)}return}
  if(P.sp===2){const d=Math.round(base()*.7),f=B.foes[B.t];f.stun=Math.random()<.6;beep(900,.15,"sawtooth");return hit(d,`${P.n}の しびれ こうげき！ ${d} の ダメージ！`+(f.stun&&f.hp>0?" しびれた！":""))}
  if(P.sp===6){const d=Math.round(base()*1.3),g=R(5,15)+lv;addGold(g);coins(8,["30%","50%"]);return hit(d,`${P.n}の おかね なげ！ ${d} の ダメージ！ おかね ${g} も ひろった！`)}
  if(P.sp===5){beep(120,.5,"sawtooth");for(let j=0;j<B.foes.length;j++){const f=B.foes[j];if(f.hp<=0)continue;const d=Math.round(base()*1.7);await hit(d,`${P.n}の やみの ほのお！ ${f.name}に ${d}！`,j)}return}
  if(P.sp===3){B.guard=true;log(`${P.n}の まもりの かべ！ てきの こうげきが はんぶんに なる`);beep(520,.2,"sine");return wait(800)}
  const d=Math.round(base()*2.2);beep(200,.3,"sawtooth");return hit(d,`${P.n}の ひっさつ！ ${d} の ダメージ！`)}
+function palUp(){if(!B.pal||!save.pals?.[B.pal])return;const n=Math.min(99,plv(B.pal)+1);save.pals[B.pal]=n;store();const P=palInfo(B.pal);
+ queue.push(["なかまも つよく なった！",`${P.n}は レベル ${n} に なった！ こうげきが つよく なったよ。`,"つぎへ",null,pic(P.s)]);if(queue.length===1)nextMsg()}
 function palScreen(){show("pals");const L=palList();
- $("palGrid").innerHTML=[`<div class="pc ${!save.pal?"sel":""}" data-k=""><svg viewBox="0 0 100 100"><text x="50" y="58" text-anchor="middle" font-size="16">だれも</text></svg>つれて いかない</div>`].concat(L.map(k=>{const P=palInfo(k);return `<div class="pc ${save.pal===k?"sel":""}" data-k="${k}"><svg viewBox="0 0 100 100"><use href="#${P.s}" width="100" height="100"/></svg>${P.n}<small>わざ：${SP[P.sp].n}（${SP[P.sp].t}）</small></div>`})).join("");
+ $("palGrid").innerHTML=[`<div class="pc ${!save.pal?"sel":""}" data-k=""><svg viewBox="0 0 100 100"><text x="50" y="58" text-anchor="middle" font-size="16">だれも</text></svg>つれて いかない</div>`].concat(L.map(k=>{const P=palInfo(k);return `<div class="pc ${save.pal===k?"sel":""}" data-k="${k}"><svg viewBox="0 0 100 100"><use href="#${P.s}" width="100" height="100"/></svg>${P.n}<small>レベル ${plv(k)}　わざ：${SP[P.sp].n}（${SP[P.sp].t}）</small></div>`})).join("");
  $("palGrid").querySelectorAll(".pc").forEach(c=>c.onclick=()=>{save.pal=c.dataset.k||null;store();beep(700);palScreen()})}
 $("palBtn").onclick=()=>{beep(600);palScreen()};$("palBack").onclick=()=>{show("map");drawMap()};
 function coins(n,from){for(let k=0;k<n;k++){const c=document.createElement("div");c.className="coin";const a=Math.random()*Math.PI*2,r=70+Math.random()*130;c.style.setProperty("--x",Math.cos(a)*r+"px");c.style.setProperty("--y",Math.sin(a)*r-40+"px");c.style.animationDelay=(k*.04)+"s";if(from){c.style.left=from[0];c.style.top=from[1]}$("app").appendChild(c);setTimeout(()=>c.remove(),1800)}for(let k=0;k<Math.min(n,6);k++)setTimeout(()=>beep(1300+k*90,.06,"sine"),k*70)}
@@ -338,6 +340,7 @@ function win(){
  const af=formOf(save.lv);
  if(af!==before)msg("しんか した！",`${FORMS[before].n}は ${FORMS[af].n}に しんか した！`,"つぎへ");
  if(first){const fr=PLACES[B.i].friend;if(fr)msg("なかまが ふえた！",`${FR[fr].n}が なかまに なった！ たたかいで ${FR[fr].t}。`,"つぎへ");}
+ palUp();
  {const key=(B.kw?"k":"m")+B.i;save.pals=save.pals||{};
   if(!save.pals[key]&&(PLACES[B.i].e.boss||Math.random()<.4)){save.pals[key]=1;if(!save.pal)save.pal=key;store();const P=palInfo(key);
    queue.push(["なかまに なった！",`${P.n}が なかまに なった！ ちずの「つれていく なかま」で えらぶと、たたかいに つれて いけるよ。わざ：${SP[P.sp].n}（${SP[P.sp].t}）`,"つぎへ",null,pic(P.s)]);if(queue.length===1)nextMsg()}}
@@ -348,6 +351,7 @@ function win(){
 function ghostWin(){
  const bonus=Math.round((60+save.lv*10)*B.foes.length*GT[B.gt].g),tot=B.gold+bonus;addGold(tot);save.gbeat=save.gbeat||{};save.gbeat[B.gt]=(save.gbeat[B.gt]||0)+B.foes.length;store();
  [523,784,1046,1318].forEach((f,i)=>setTimeout(()=>beep(f,.15),i*110));coins(24);
+ palUp();
  {const key="g"+B.gt;save.pals=save.pals||{};if(!save.pals[key]&&Math.random()<.5){save.pals[key]=1;if(!save.pal)save.pal=key;store();const P=palInfo(key);
   queue.push(["なかまに なった！",`${P.n}が なかまに なった！ わざ：おかね なげ（こうげきして おかねも もらえる）`,"つぎへ",null,pic(P.s)]);if(queue.length===1)nextMsg()}}
  msg(`${GT[B.gt].n}${B.foes.length>1?"たち":""}を たおした！`,`おばけが かくして いた おかねが どばっと でた！ おかね ${tot} を てに いれた！（ぜんぶで ${save.gold}）`,"ちずに もどる",()=>{show("map");drawMap();refreshTitle()},pic(GT[B.gt].s));
@@ -365,7 +369,7 @@ function drawZk(){
  if(zkTab==="m")items=PLACES.map((p,i)=>({id:p.e.s,n:p.e.n,ok:seen[i],sub:beat[i]?`${beat[i]}かい たおした`:seen[i]?"まだ たおして いない":"",i}));
  if(zkTab==="m"){const gs=save.gseen||{},gb=save.gbeat||{};GT.forEach((T,j)=>items.push({id:T.s,n:T.n,ok:gs[j],sub:gb[j]?`${gb[j]}かい たおした`:gs[j]?"まだ たおして いない":"",g:1,gj:j}))}
  else if(zkTab==="k"){const ks=save.kseen||{},kb=save.kbeat||{};items=KW.map((w,i)=>({id:w.s,n:w.n,ok:ks[i],sub:kb[i]?`${kb[i]}かい たおした`:ks[i]?"まだ たおして いない":"",i,kw:1}))}
- else if(zkTab==="f"){const got=friends();items=Object.keys(FR).map(k=>({id:k,n:FR[k].n,ok:got.includes(k),sub:got.includes(k)?"なかま":"",f:k})).concat(palList().map(k=>{const P=palInfo(k);return{id:P.s,n:P.n,ok:1,sub:"わざ："+SP[P.sp].n,p:k}}))}
+ else if(zkTab==="f"){const got=friends();items=Object.keys(FR).map(k=>({id:k,n:FR[k].n,ok:got.includes(k),sub:got.includes(k)?"なかま":"",f:k})).concat(palList().map(k=>{const P=palInfo(k);return{id:P.s,n:P.n,ok:1,sub:`レベル ${plv(k)}・${SP[P.sp].n}`,p:k}}))}
  else items=FORMS.map((f,i)=>({id:"d"+i,n:f.n,ok:formOf(save.lv)>=i,sub:["さいしょ","レベル8で しんか","レベル15で しんか"][i],d:i}));
  const nm=items.filter(x=>x.ok).length;
  $("zkInfo").textContent=zkTab==="m"?`みつけた てき ${nm} / ${items.length}　たおした てき ${Object.keys(beat).length}`:`${nm} / ${items.length}`;
