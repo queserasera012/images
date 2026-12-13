@@ -395,8 +395,8 @@ const price=x=>120+60*U(x.k);
 function shop(){show("shop");drawShop()}
 function drawShop(){
  $("shopInfo").innerHTML=`<span class="gold">おかね ${save.gold||0}</span> かうと ずっと つよく なるよ`;
- $("shopList").innerHTML=SHOP.map((x,j)=>{const n=U(x.k),mx=n>=x.max;return `<div class="it"><div class="ic" style="background:${x.c}">${x.ic}</div><div><b>${x.n}</b><span>${x.t}</span><span class="lvl">いま ${n} / ${x.max}</span></div><button data-j="${j}" ${mx||(save.gold||0)<price(x)?"disabled":""}>${mx?"マックス":"かう"}<small>${mx?"":price(x)+" おかね"}</small></button></div>`}).join("");
- $("shopList").querySelectorAll("button").forEach(b=>b.onclick=()=>{const x=SHOP[+b.dataset.j],c=price(x);if((save.gold||0)<c||U(x.k)>=x.max)return;
+ $("shopList").innerHTML=SHOP.map((x,j)=>{const n=U(x.k),mx=false;return `<div class="it"><div class="ic" style="background:${x.c}">${x.ic}</div><div><b>${x.n}</b><span>${x.t}</span><span class="lvl">いま ${n}こ</span></div><button data-j="${j}" ${mx||(save.gold||0)<price(x)?"disabled":""}>${mx?"マックス":"かう"}<small>${mx?"":price(x)+" おかね"}</small></button></div>`}).join("");
+ $("shopList").querySelectorAll("button").forEach(b=>b.onclick=()=>{const x=SHOP[+b.dataset.j],c=price(x);if((save.gold||0)<c)return;
   save.gold-=c;save.up=save.up||{};save.up[x.k]=U(x.k)+1;store();coins(8);[660,880,1100].forEach((f,i)=>setTimeout(()=>beep(f,.1),i*90));drawShop();
   $("shopInfo").innerHTML=`<span class="gold">おかね ${save.gold}</span> ${x.n}を かった！ パワーアップ！`});
 }
