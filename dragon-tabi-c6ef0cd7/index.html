@@ -244,8 +244,8 @@ function startBattle(i,ghost){
  log(ghost?`${GT[B.gt].n}が ${cnt>1?cnt+"ひき ":""}あらわれた！ 6かい こうげきしたら にげて しまうぞ！`:who+(grit()?` くやしさパワー ×${grit()}！`:""));beep(440);setTimeout(()=>beep(660),120);
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const SP=[{n:"かいふく",t:"ドラゴンを なおす"},{n:"なぎはらい",t:"てき みんなに こうげき"},{n:"しびれ こうげき",t:"てきを しびれさせる"},{n:"まもりの かべ",t:"てきの こうげきを はんぶんに"},{n:"ひっさつ",t:"すごく つよい こうげき"}];
-function palInfo(key){const i=+key.slice(1),kw=key[0]==="k";return{i,n:kw?KW[i].n:PLACES[i].e.n,s:kw?KW[i].s:PLACES[i].e.s,sp:i%5}}
+const SP=[{n:"かいふく",t:"ドラゴンを なおす"},{n:"なぎはらい",t:"てき みんなに こうげき"},{n:"しびれ こうげき",t:"てきを しびれさせる"},{n:"まもりの かべ",t:"てきの こうげきを はんぶんに"},{n:"ひっさつ",t:"すごく つよい こうげき"},{n:"やみの ほのお",t:"てき みんなに すごい こうげき"}];
+function palInfo(key){const i=+key.slice(1),kw=key[0]==="k";return{i,n:kw?KW[i].n:PLACES[i].e.n,s:kw?KW[i].s:PLACES[i].e.s,sp:PLACES[i].e.boss?5:i%5}}
 const palList=()=>Object.keys(save.pals||{});
 function palPick(){const P=palInfo(B.pal);$("palT").textContent=`${P.n}の わざを えらんでね`;
  $("pA").innerHTML=`こうげき<small>なんかいでも</small>`;$("pB").innerHTML=`${SP[P.sp].n}<small>${B.palSp>0?`のこり ${B.palSp} かい`:"もう つかえない"}</small>`;$("pB").disabled=B.palSp<=0;
@@ -257,6 +257,7 @@ async function palAct(c){const P=palInfo(B.pal),lv=save.lv,base=()=>R(3+lv+(lv>>
  if(P.sp===0){const h=Math.min(8+lv*2,maxHp()-B.php);B.php+=h;pop("+"+h,"18%","#3ddc97");log(`${P.n}の かいふく！ ${h} もどった`);beep(620,.2,"sine");hud();return wait(700)}
  if(P.sp===1){for(let j=0;j<B.foes.length;j++){const f=B.foes[j];if(f.hp<=0)continue;const d=Math.round(base()*.8);await hit(d,`${P.n}の なぎはらい！ ${f.name}に ${d}！`,j)}return}
  if(P.sp===2){const d=Math.round(base()*.7),f=B.foes[B.t];f.stun=Math.random()<.6;beep(900,.15,"sawtooth");return hit(d,`${P.n}の しびれ こうげき！ ${d} の ダメージ！`+(f.stun&&f.hp>0?" しびれた！":""))}
+ if(P.sp===5){beep(120,.5,"sawtooth");for(let j=0;j<B.foes.length;j++){const f=B.foes[j];if(f.hp<=0)continue;const d=Math.round(base()*1.7);await hit(d,`${P.n}の やみの ほのお！ ${f.name}に ${d}！`,j)}return}
  if(P.sp===3){B.guard=true;log(`${P.n}の まもりの かべ！ てきの こうげきが はんぶんに なる`);beep(520,.2,"sine");return wait(800)}
  const d=Math.round(base()*2.2);beep(200,.3,"sawtooth");return hit(d,`${P.n}の ひっさつ！ ${d} の ダメージ！`)}
 function palScreen(){show("pals");const L=palList();
@@ -337,7 +338,7 @@ function win(){
  if(af!==before)msg("しんか した！",`${FORMS[before].n}は ${FORMS[af].n}に しんか した！`,"つぎへ");
  if(first){const fr=PLACES[B.i].friend;if(fr)msg("なかまが ふえた！",`${FR[fr].n}が なかまに なった！ たたかいで ${FR[fr].t}。`,"つぎへ");}
  {const key=(B.kw?"k":"m")+B.i;save.pals=save.pals||{};
-  if(!PLACES[B.i].e.boss&&!save.pals[key]&&Math.random()<.4){save.pals[key]=1;if(!save.pal)save.pal=key;store();const P=palInfo(key);
+  if(!save.pals[key]&&(PLACES[B.i].e.boss||Math.random()<.4)){save.pals[key]=1;if(!save.pal)save.pal=key;store();const P=palInfo(key);
    queue.push(["なかまに なった！",`${P.n}が なかまに なった！ ちずの「つれていく なかま」で えらぶと、たたかいに つれて いけるよ。わざ：${SP[P.sp].n}（${SP[P.sp].t}）`,"つぎへ",null,pic(P.s)]);if(queue.length===1)nextMsg()}}
  if(first&&save.cleared>=PLACES.length){msg("おめでとう！","まおうを たおした！ ドラゴンの たびは だいせいこう！ レベル99を めざそう！","ちずに もどる",back);return}
  if(Math.random()<.45){const L=queue[queue.length-1],c0=L[3];L[3]=()=>{c0&&c0();chest(back)};return}
