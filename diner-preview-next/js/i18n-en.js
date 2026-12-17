@@ -921,5 +921,17 @@ export const EN = {
  "で 評判の中身、": " explains your reputation, ",
  "日にち": "the day",
  "で これまでの日報が 見られる": " shows past reports",
- "お願いは {0}日目ごろから 届く": "Requests start arriving around day {0}"
+ "お願いは {0}日目ごろから 届く": "Requests start arriving around day {0}",
+ "お店に お手紙が とどいています": "A letter has arrived at your diner",
+ "店長さんへ": "Dear Manager,",
+ "ひらく": "Open",
+ "2号店、おめでとうございます！": "Congratulations on your second shop!",
+ "新しい版でも 遊んでくれて ありがとう。": "Thank you for playing the new version.",
+ "このゲームは ひとりで 作っています。": "I make this game on my own.",
+ "楽しんで もらえていたら、App Store の ★で 教えてください。": "If you're enjoying it, please let me know with stars on the App Store.",
+ "レビューは ぜんぶ 読んでいます。": "I read every review.",
+ "作者より": "— The developer",
+ "★を つける": "Rate with ★",
+ "また こんど": "Maybe later",
+ "アプリでは ここで Apple の 星の画面が 出る": "In the app, Apple's star rating window appears here",
 };

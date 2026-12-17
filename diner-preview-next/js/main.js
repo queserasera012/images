@@ -67,6 +67,8 @@ function refreshStore() {
 // アプリからの知らせ：買う画面の外で 券が 届いた（買う途中で 落ちて 次の起動で 届いた など）
 if (NATIVE) window.__dinerNativeEvent = (name, data) => {
   if (name === 'tickets' && Number.isFinite(data) && data > store.bought) { store.bought = data; ui.bought = data; saveUi(); toast('大売り出しの券が 届いた'); renderTop(); }
+  // App Store の 課金の宣伝から 来た：ショップを 開く（買うかは そこで 決めてもらう）
+  if (name === 'promoted') setTimeout(() => shopSheet(), 600);
 };
 // 手紙の しるし：夕方6時で 1日が かわる（6時より前は きのうの手紙）
 function letterKeyNow(d = new Date()) {
@@ -99,6 +101,37 @@ function checkLetter() {
   const after = () => { if (NATIVE && !ui.notifyAsked) notifyPrompt(askSheet); else askSheet(); };
   overlay(`<h3>お願いの手紙</h3><div class="letterart">${MAIL_SVG}</div>
     <p>町の人から 手紙が 届いた。手紙は 毎日 夕方6時に 1通 届く。</p><button class="big go" data-close>よむ</button>`, after);
+}
+// 星のお願いの手紙（2026-11-20 オーナー）：2号店を 出したあと、黒字の 日報の あとの夜に 1回だけ（REVIEW_LETTER の 版ごと）。
+// ごほうびは 付けない。「★を つける」で Apple の星の窓（出るかは iOS が決める・1年に3回まで）。ウェブの試作は ?letter で 1回 見られる
+const REVIEW_LETTER = 'v1';
+let letterForce = new URLSearchParams(location.search).has('letter');
+function reviewLetter() {
+  if (s.phase !== 'night') return false;
+  if (!letterForce) {
+    if (!NATIVE || ui.reviewLetter === REVIEW_LETTER || ui.tut < 99) return false;
+    if (S.shopsOf(s).length < 2 || !(s.lastReport && s.lastReport.profit > 0)) return false;
+  }
+  letterForce = false;
+  ui.reviewLetter = REVIEW_LETTER; saveUi();
+  const chef = personSVG(4, 'happy', { chef: true });
+  overlay(`<div class="rl-ribbon">お店に お手紙が とどいています</div>
+    <div class="rl-env"><span class="rl-seal">DS</span><span class="rl-to">店長さんへ</span><span class="rl-stamp">${chef}</span></div>
+    <button class="big rl-btn" id="rlOpen">ひらく</button>`, null, 'rl');
+  onTap($('rlOpen'), () => {
+    if (NATIVE) native('feel', { name: 'tap' });
+    const close = overlay(`<div class="rl-note"><span class="rl-chef">${chef}</span>
+      <h3>店長さんへ</h3>
+      <p>2号店、おめでとうございます！</p>
+      <p>新しい版でも 遊んでくれて ありがとう。</p>
+      <p>このゲームは ひとりで 作っています。</p>
+      <p>楽しんで もらえていたら、App Store の ★で 教えてください。</p>
+      <p>レビューは ぜんぶ 読んでいます。</p>
+      <div class="rl-sign">作者より</div></div>
+      <div class="rl-acts"><button class="big go" id="rlStar">★を つける</button><button class="big rl-later" data-close>また こんど</button></div>`, null, 'rl');
+    onTap($('rlStar'), () => { close(); if (NATIVE) native('review'); else toast('アプリでは ここで Apple の 星の画面が 出る'); });
+  });
+  return true;
 }
 function notifyPrompt(then) {
   const close = overlay(`<h3>手紙の お知らせ</h3><p>手紙が 届く 夕方6時に、1日1回 お知らせを 出せます。7日 開かない日が 続いたら、週に1回に へらします。あとから 記録の紙で 変えられます。</p>
@@ -1087,7 +1120,6 @@ function doNight(what, arg, el) {
         ui.pick = []; ui.townSel = null;
         const h = r.home;
         const line = h.open ? `${GENRES[h.genre].no}号店は ${h.crew.length > 3 ? `${h.crew.slice(0, 2).map((n) => `${n}さん`).join('・')}ほか ${h.crew.length}人` : h.crew.map((n) => `${n}さん`).join('・')}で 回る` : `${GENRES[h.genre].no}号店は 仕込み係と ホール係を 呼ばないと 休みになる（店の札の「バイトを呼ぶ」から）`;
-        if (NATIVE && !ui.reviewAsked && S.shopsOf(s).length === 2) { ui.reviewAsked = true; saveUi(); setTimeout(() => native('review'), 3000); } // 評価のお願い：2号店を 出した夜に 1回（Apple の窓だけ）
         celebrate(`${r.name}を 出した！\n<small class="cel-sub">あしたは ${GENRES[S.genreOf(s)].no}号店に立つ。<br>${line}</small>`);
       }
       break;
@@ -1116,7 +1148,7 @@ function doNight(what, arg, el) {
       onTap($('resetYes'), () => {
         // 使った 券の数は 持ちこす（やり直して 券が もどらないように）。言葉・購入の写しも 残す
         const fresh = S.createState(); fresh.sale = { used: s.sale.used, day: 0 };
-        try { localStorage.setItem(SAVE_KEY, S.serialize(fresh)); localStorage.setItem(UI_KEY, JSON.stringify({ hint: 0, noAds: ui.noAds, bought: ui.bought, notify: ui.notify, notifyAsked: ui.notifyAsked, reviewAsked: ui.reviewAsked })); } catch { /* */ }
+        try { localStorage.setItem(SAVE_KEY, S.serialize(fresh)); localStorage.setItem(UI_KEY, JSON.stringify({ hint: 0, noAds: ui.noAds, bought: ui.bought, notify: ui.notify, notifyAsked: ui.notifyAsked, reviewAsked: ui.reviewAsked, reviewLetter: ui.reviewLetter })); } catch { /* */ }
         // アプリの中では location.reload() が 効かない（WebView に HTML を じかに渡しているため）。
         // その場で 1日目に 入れかえ、起動の画面と同じ 幕を はさむ（2026-11-03 オーナー「何も画面遷移しないのは NG」）
         restartFresh(fresh);
@@ -1400,7 +1432,7 @@ function show() {
   if (s.phase !== 'night') { tab = null; $('psheet').hidden = true; }
   for (const id of ['queue', 'seats', 'tickets', 'kitchen', 'pass']) { const b = $(id); b.innerHTML = ''; b._map = null; }
   if (s.phase === 'report') renderReport();
-  if (s.phase === 'night') { renderNight(); if (s.faceDay && !s.faceSeen) faceScene(); else { rivalScenes(); if ($('overlay').hidden) checkLetter(); } }
+  if (s.phase === 'night') { renderNight(); if (s.faceDay && !s.faceSeen) faceScene(); else { rivalScenes(); if ($('overlay').hidden && !reviewLetter()) checkLetter(); } }
   if (s.phase === 'service') renderService();
   renderTop();
 }
