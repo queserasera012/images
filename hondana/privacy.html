@@ -33,7 +33,7 @@
 <div class="wrap">
 <header>
   <h1>よんだ本だな<br>プライバシーポリシー / サポート</h1>
-  <p class="lede">最終更新: 2026年12月17日 ・ <a href="#en">English</a></p>
+  <p class="lede">最終更新: 2026年12月25日 ・ <a href="#en">English</a></p>
 </header>
 <div class="box">
   <p class="big" style="margin:0">広告はありません。お子さまの名前を、開発者や外部のサービスへ送ることはありません。<br>
@@ -60,6 +60,7 @@ iPhone の「設定 → [あなたの名前] → iCloud」で iCloud を使わ�
 
 <h2>3. AI の聞き返し（保護者の方が入れたときだけ）</h2>
 <p>はじめは切になっています。保護者の方が、端末の持ち主の確認（Face ID など）と暗証番号を通して入れたときだけ働き、いつでも切にできます。</p>
+<p><strong>日本以外の App Store では</strong>、無料のおためしはなく、保護者の方が購読したときに AI の聞き返しが入ります。購読（Apple ID の持ち主による支払い）を、お子さまの文を AI へ送ることへの保護者の方の同意として扱います。購読の前に、送るものと送り先を画面でお知らせします。</p>
 <h3>送るもの</h3>
 <ul>
   <li>本の題名、お子さまが入力した文（声で入れた場合は、端末の中で文字にしたあとの文）、メメのメモ、学年の段</li>
@@ -70,7 +71,7 @@ iPhone の「設定 → [あなたの名前] → iCloud」で iCloud を使わ�
 <p>文は、開発者のサーバー（Cloudflare）を通って、Anthropic 社の AI「Claude」へ送られます。開発者のサーバーは文を<strong>保存しません</strong>（記録にも残しません）。
 Anthropic 社は、不正利用の防止などのために、送られた文を同社の規定の期間だけ保管したあと削除します。AI の学習には使われません（<a href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data">Anthropic の説明</a>）。</p>
 <h3>回数を数えるための記録</h3>
-<p>無料で使える範囲（はじめの 7日間と、そのあとの月 3冊）を数えるために、開発者のサーバーは次のものを持ちます：端末ごとの<strong>無作為の番号</strong>（アプリが作る乱数で、名前・Apple ID・広告用の ID とは結びつきません）、その月に AI で話した本の ISBN、呼び出しの回数、購読の期限。お子さまの文や名前は含みません。</p>
+<p>無料で使える範囲（はじめの 7日間と、そのあとの月 3冊）を数えるために、開発者のサーバーは次のものを持ちます：端末ごとの<strong>無作為の番号</strong>（アプリが作る乱数で、名前・Apple ID・広告用の ID とは結びつきません）、その月に AI で話した本の ISBN、呼び出しの回数、購読の期限。お子さまの文や名前は含みません。この記録は、最後に使ってから 13か月たつと自動で消えます。</p>
 <h3>お子さまへの伝え方</h3>
 <p>AI を入れてはじめてのおはなしのとき、メメが「AI のちからをかりておへんじしている」ことを、お子さまに自分のことばで伝えます。メモを書くのはいつもお子さまのことばそのままで、AI が書きかえることはありません。</p>
 
@@ -97,7 +98,7 @@ Anthropic 社は、不正利用の防止などのために、送られた文を�
 <p>アプリを開いたときに、新しい版があるかを Expo のサーバーに確かめます。このとき、アプリの版・端末の種類（iOS）・IP アドレスが送られます。本だなの中身は送られません。
 <a href="https://expo.dev/privacy">Expo のプライバシーポリシー</a></p>
 <h3>サーバー：Cloudflare</h3>
-<p>開発者のサーバーは Cloudflare の上で動いています。通信のとき、IP アドレスが Cloudflare に届きます。開発者はそれを記録・利用しません。</p>
+<p>開発者のサーバーは Cloudflare の上で動いています。通信のとき、IP アドレスが Cloudflare に届きます。開発者は、いたずらで呼び出しが増えすぎないよう、同じ IP アドレスからの 1日の回数だけを数えます。この数は 3日以内に自動で消え、ほかの目的には使いません。</p>
 <h3>App Store の評価</h3>
 <p>保護者向けの画面で、App Store の評価の画面を 1回だけ出すことがあります。評価は Apple が扱います。</p>
 
@@ -113,20 +114,21 @@ Anthropic 社は、不正利用の防止などのために、送られた文を�
 
 <h2 id="support">10. サポート・お問い合わせ</h2>
 <table>
-  <tr><th>課金しないと使えませんか</th><td>いいえ。本だな・メモ・シール・部屋はずっと無料です。AI の聞き返しも、はじめの 7日間と、そのあと月 3冊までは無料です</td></tr>
+  <tr><th>課金しないと使えませんか</th><td>いいえ。本だな・メモ・シール・部屋はずっと無料です。AI の聞き返しも、はじめの 7日間と、そのあと月 3冊までは無料です（日本の App Store の場合。ほかの国では購読したときに入ります）</td></tr>
   <tr><th>AI を入れなくても使えますか</th><td>使えます。お子さまは自分のことばでメモを書けます。ことばは端末の外へ出ません</td></tr>
   <tr><th>機種変更すると本だなは引き継げますか</th><td>同じ Apple ID で iCloud を使っていれば、新しい端末で開いたときに戻ります。表紙の写真は端末ごとです</td></tr>
   <tr><th>購読したのに反映されません</th><td>保護者向けの画面の「購入を復元する」を押してください</td></tr>
   <tr><th>暗証番号がわかりません</th><td>はじめの番号は 1234 です。変えた番号を忘れたときは、番号の画面の「番号を忘れたとき」から、かけ算に答えると 1234 に戻ります（このとき AI の聞き返しは切になります）</td></tr>
 </table>
 <h3>連絡先</h3>
-<p>不具合のご報告・ご要望・記録の削除のご依頼は、X（旧 Twitter）までお願いします。<br>
-<a href="https://x.com/queserasera_012">@queserasera_012</a></p>
+<p>不具合のご報告・ご要望・記録の削除のご依頼は、メールか X（旧 Twitter）までお願いします。<br>
+メール：<a href="mailto:queserasera.app@gmail.com">queserasera.app@gmail.com</a><br>
+X：<a href="https://x.com/queserasera_012">@queserasera_012</a></p>
 <p class="lede">本のデータ：国立国会図書館サーチ・openBD・Open Library ／ 表紙：ISBNdb</p>
 
 <hr style="border:0;border-top:1px solid var(--line);margin:2.5rem 0">
 <h2 id="en" style="border-top:0;padding-top:0">BookSelf (よんだ本だな) — Privacy Policy / Support</h2>
-<p class="lede">Last updated: December 17, 2026</p>
+<p class="lede">Last updated: December 25, 2026</p>
 <div class="box">
   <p class="big" style="margin:0">No ads. Your child's name is never sent to the developer or to any outside service.<br>
   The bookshelf, notes and stickers are saved only on your device and in your own iCloud.</p>
@@ -138,9 +140,10 @@ Anthropic 社は、不正利用の防止などのために、送られた文を�
 <p>When a barcode is scanned, <strong>only the ISBN</strong> is sent to the developer's server (Cloudflare) and to the National Diet Library Search and openBD (bibliographic data for Japanese books) to fetch the title, author and cover. The server asks NDL Search, Open Library and ISBNdb, again sending only the ISBN. Book data is cached per ISBN for up to 30 days; who asked is not recorded. Cover images are loaded by your device directly from ISBNdb's image server (images.isbndb.com); as with any web image, connection information such as your IP address reaches ISBNdb. When a book is added to the shelf, we count how many times each book has been added, without linking the count to who added it. The counts are used to learn which books are popular and to tell authors and publishers how many readers a book has. Your list of books (reading history) is never sent to the developer's server.</p>
 <h3>3. AI follow-up questions (only when a parent turns them on)</h3>
 <p>Off by default. A parent turns it on after device-owner confirmation (such as Face ID) and the passcode, and can turn it off at any time.</p>
+<p><strong>In App Stores outside Japan</strong>, there is no free trial: AI follow-ups turn on only when a parent subscribes. We treat the subscription payment, made by the Apple Account holder, as the parent's consent to sending the child's text to the AI service. Before paying, the app shows what is sent and where it goes.</p>
 <p><strong>What is sent:</strong> the book title, the text your child entered (voice input is turned into text on the device first), Mei-Mei's notes and the age band; for friends' bookmark notes, the title, notes and the name of the in-app friend character. <strong>Your child's name is not sent.</strong> If a name or school is typed into an answer, that text is sent, but Mei-Mei is instructed not to repeat it or keep it in the notes.</p>
 <p><strong>Where it goes:</strong> through the developer's server (Cloudflare) to Anthropic's Claude. The developer's server does <strong>not store</strong> the text. Anthropic keeps it for a limited period under its own policy, for purposes such as abuse prevention, and then deletes it; it is not used to train AI models (<a href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data">Anthropic's explanation</a>).</p>
-<p><strong>Usage counting:</strong> to count the free allowance (the first 7 days, then 3 books a month), the server keeps a <strong>random number</strong> created by the app for each device (not tied to a name, Apple ID or advertising ID), the ISBNs talked about with AI that month, call counts and the subscription expiry. It contains none of your child's text or names.</p>
+<p><strong>Usage counting:</strong> to count the free allowance (the first 7 days, then 3 books a month), the server keeps a <strong>random number</strong> created by the app for each device (not tied to a name, Apple ID or advertising ID), the ISBNs talked about with AI that month, call counts and the subscription expiry. It contains none of your child's text or names. These records are deleted automatically 13 months after the device last used AI.</p>
 <p><strong>Telling your child:</strong> in the first AI conversation, Mei-Mei tells your child in her own words that she gets help from AI. Notes are always your child's own words; AI never rewrites them.</p>
 <h3>4. Camera, microphone and read-aloud</h3>
 <p>The camera reads barcodes and takes cover photos, which stay on the device. The microphone is used to tell Mei-Mei by voice; speech is turned into text <strong>on the device</strong>, nothing is recorded, and audio never leaves the device. Read-aloud uses the device's built-in voice.</p>
@@ -151,14 +154,16 @@ Anthropic 社は、不正利用の防止などのために、送られた文を�
 <h3>7. Outside services</h3>
 <p><strong>Subscription.</strong> An auto-renewing subscription (monthly or yearly) removes the monthly limit on AI follow-ups. Prices and purchase buttons appear only in the grown-ups area behind the passcode. Payments are handled by Apple; the developer never receives payment information. To confirm a subscription, a purchase proof signed by Apple (product and expiry; no name or payment details) is sent to the developer's server. Family Sharing is supported. Cancel any time in Settings &gt; [your name] &gt; Subscriptions.</p>
 <p><strong>App updates: Expo (EAS Update).</strong> On launch the app asks Expo whether a newer version is available; the app version, platform and IP address are sent. See the <a href="https://expo.dev/privacy">Expo Privacy Policy</a>.</p>
-<p><strong>Server: Cloudflare.</strong> The developer's server runs on Cloudflare, which receives your IP address when the app connects. The developer does not record or use it.</p>
+<p><strong>Server: Cloudflare.</strong> The developer's server runs on Cloudflare, which receives your IP address when the app connects. To stop abuse, the developer counts only how many calls come from the same IP address each day. These counts are deleted automatically within 3 days and are not used for anything else.</p>
 <p><strong>App Store ratings.</strong> The rating prompt may appear once in the grown-ups area. Ratings are handled by Apple.</p>
 <h3>8. Deleting data</h3>
 <p>A single book (with its notes) can be removed from the bottom of its page. A child's whole shelf can be deleted from the grown-ups screen. Deleting the app removes everything on the device (iCloud data can be removed in Settings &gt; [your name] &gt; iCloud &gt; Manage Storage). Turning AI off stops any text from being sent. To have the usage counts on the server removed, contact us below.</p>
 <h3>9. Changes</h3>
 <p>We will update this page and the date above when anything changes, and will describe any new way of handling information <strong>before</strong> adding it.</p>
-<h3 id="support-en">10. Support</h3>
-<p>For bug reports, requests and deletion requests, please contact us on X (Twitter): <a href="https://x.com/queserasera_012">@queserasera_012</a></p>
+<h3>10. Children's privacy</h3>
+<p>BookSelf is made for children, and we treat every user as a child. With AI follow-ups off (the default), nothing your child writes or says leaves the device; only book ISBNs are sent. We do not sell children's information, share it for advertising, or use it for profiling. Parents can review their child's notes at any time in the app, turn AI off (which stops all sending at once), delete a book or a whole shelf, and ask us to delete the server records for their device by email below. Turning AI off or deleting data never removes access to the rest of the app.</p>
+<h3 id="support-en">11. Support</h3>
+<p>For bug reports, requests and deletion requests, please email <a href="mailto:queserasera.app@gmail.com">queserasera.app@gmail.com</a> or contact us on X (Twitter): <a href="https://x.com/queserasera_012">@queserasera_012</a></p>
 <p class="lede">Book data: National Diet Library Search, openBD, Open Library / Covers: ISBNdb</p>
 </div>
 </body>
