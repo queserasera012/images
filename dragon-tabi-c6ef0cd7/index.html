@@ -395,15 +395,19 @@ const SHOP=[
  {k:"guard",n:"まもりの たて",c:"#3ddc97",ic:"た",t:"まもる で かいふく +5",max:5,p:40},
  {k:"fire",n:"ほのおの いし",c:"#ff7a1a",ic:"ひ",t:"ひを はく かいすう +1",max:3,p:80},
  {k:"thun",n:"かみなりの いし",c:"#e0b800",ic:"か",t:"かみなり かいすう +1",max:3,p:80},
- {k:"water",n:"みずの いし",c:"#2e8fe0",ic:"み",t:"おみずパンチ かいすう +1",max:3,p:80}];
+ {k:"water",n:"みずの いし",c:"#2e8fe0",ic:"み",t:"おみずパンチ かいすう +1",max:3,p:80},
+ {k:"lvp",n:"レベルアップの くすり",c:"#c64dd8",ic:"Lv",t:"ドラゴンの レベルが 1 あがる",lv:1},
+ {k:"plp",n:"なかまの くすり",c:"#e0679a",ic:"な",t:"つれていく なかまの レベルが 1 あがる",pl:1}];
 const price=x=>120+60*U(x.k);
 function shop(){show("shop");drawShop()}
 function drawShop(){
  $("shopInfo").innerHTML=`<span class="gold">おかね ${save.gold||0}</span> かうと ずっと つよく なるよ`;
- $("shopList").innerHTML=SHOP.map((x,j)=>{const n=U(x.k),mx=false;return `<div class="it"><div class="ic" style="background:${x.c}">${x.ic}</div><div><b>${x.n}</b><span>${x.t}</span><span class="lvl">いま ${n}こ</span></div><button data-j="${j}" ${mx||(save.gold||0)<price(x)?"disabled":""}>${mx?"マックス":"かう"}<small>${mx?"":price(x)+" おかね"}</small></button></div>`}).join("");
+ $("shopList").innerHTML=SHOP.map((x,j)=>{const n=U(x.k),mx=x.lv?save.lv>=LVMAX:x.pl?!save.pal||plv(save.pal)>=99:false,now=x.lv?`いま レベル ${save.lv}`:x.pl?(save.pal?`${palInfo(save.pal).n} レベル ${plv(save.pal)}`:"なかまを えらんでね"):`いま ${n}こ`;return `<div class="it"><div class="ic" style="background:${x.c}">${x.ic}</div><div><b>${x.n}</b><span>${x.t}</span><span class="lvl">${now}</span></div><button data-j="${j}" ${mx||(save.gold||0)<price(x)?"disabled":""}>${mx?"マックス":"かう"}<small>${mx?"":price(x)+" おかね"}</small></button></div>`}).join("");
  $("shopList").querySelectorAll("button").forEach(b=>b.onclick=()=>{const x=SHOP[+b.dataset.j],c=price(x);if((save.gold||0)<c)return;
-  save.gold-=c;save.up=save.up||{};save.up[x.k]=U(x.k)+1;store();coins(8);[660,880,1100].forEach((f,i)=>setTimeout(()=>beep(f,.1),i*90));drawShop();
-  $("shopInfo").innerHTML=`<span class="gold">おかね ${save.gold}</span> ${x.n}を かった！ パワーアップ！`});
+  if(x.lv&&save.lv>=LVMAX||x.pl&&(!save.pal||plv(save.pal)>=99))return;
+  const f0=formOf(save.lv);save.gold-=c;save.up=save.up||{};save.up[x.k]=U(x.k)+1;
+  if(x.lv){save.lv++;save.exp=0;refreshTitle()}if(x.pl)save.pals[save.pal]=plv(save.pal)+1;store();coins(8);[660,880,1100].forEach((f,i)=>setTimeout(()=>beep(f,.1),i*90));drawShop();
+  $("shopInfo").innerHTML=`<span class="gold">おかね ${save.gold}</span> ${x.n}を かった！ `+(x.lv?`レベル ${save.lv} に なった！`+(formOf(save.lv)!==f0?` ${FORMS[formOf(save.lv)].n}に しんか した！`:""):x.pl?`${palInfo(save.pal).n}が レベル ${plv(save.pal)} に なった！`:"パワーアップ！")});
 }
 $("shopBtn").onclick=()=>{beep(600);shop()};$("shopBack").onclick=()=>{show("map");drawMap()};
 $("zkBtn").onclick=()=>{beep(600);zukan()};$("zkBack").onclick=()=>{show("map");drawMap()};
